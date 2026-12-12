@@ -1,0 +1,121 @@
+/* Стили лендинга «Свет». Токены и база — luxe.css, прикладной слой — app.css.
+   Здесь только то, что есть на лендинге: шапка, сетка, секции, биржа.
+   Файл вынесен из страницы намеренно: инлайн-стиль — второй адрес правила. */
+html{scroll-behavior:smooth}
+section{scroll-margin-top:72px}
+/* Шапка */
+.lx-nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:var(--lux-s2);min-height:60px;max-width:1120px;margin:0 auto;padding:0 20px;background:var(--lux-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--lux-hairline)}
+.lx-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-weight:700}
+.lx-logo img{width:28px;height:28px}
+/* Светлая тема: исходный знак рисует светлые линии на светлом фоне и читается
+   как полумесяц. Один адрес правды на рисунок: тот же SVG становится монохромным
+   фильтром, без второй копии и без правки разметки. */
+[data-theme="light"] .lx-logo img{filter:brightness(0)}
+.lx-links{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+.lx-links a{text-decoration:none;color:inherit;opacity:.72;font-size:.92rem}
+.lx-links a:hover{opacity:1}
+.lx-wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.lx-push{margin-left:auto}
+.lx-plain{list-style:none;margin:12px 0 0;padding:0}
+/* Hero */
+/* Лицо: compact-заголовок + стена живых кадров */
+.lx-face{padding-top:18px}
+.lx-face h1{font-family:var(--lux-font-display);font-size:clamp(1.9rem,4.2vw + .7rem,2.9rem);line-height:1.04;letter-spacing:-0.02em;text-wrap:balance;margin:0 0 8px}
+.lx-face-lead{color:var(--lux-muted);line-height:1.55;max-width:var(--lux-measure);margin:0 0 14px;text-wrap:pretty}
+/* Стена кадров: подпись видна всегда (пилюля с ником в углу кадра) — визуал
+   несёт имя, а текст страницы молчит. Три столбца, как в ленте. */
+.lx-peek{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.lx-tile{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border-radius:var(--lux-r-lg);background:var(--lux-card);text-decoration:none;color:inherit}
+.lx-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--lux-ease)}
+.lx-tile:hover img,.lx-tile:focus-visible img{transform:scale(1.04)}
+.lx-tile span{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:var(--lux-r-pill);font-size:.78rem;font-weight:600;color:#fff;background:rgba(10,10,9,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lx-tile span i{font-style:normal;opacity:.82}
+.lx-tile:hover span,.lx-tile:focus-visible span{opacity:1}
+.lx-tile:focus-visible{outline:2px solid var(--lux-accent);outline-offset:2px}
+.lx-skel{aspect-ratio:1/1;border-radius:12px;background:var(--lux-card);position:relative;overflow:hidden}
+.lx-skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);animation:lx-sk 1.1s linear infinite}
+@keyframes lx-sk{to{transform:translateX(100%)}}
+.lx-peek-note{color:var(--lux-muted);font-size:.92rem;line-height:1.6;margin:12px 0 0}
+.lx-stats{display:flex;flex-wrap:wrap;gap:0;margin-top:18px;border-top:1px solid var(--lux-hairline)}
+.lx-stat{flex:1 1 160px;padding:12px 16px 0 0}
+.lx-stat b{display:inline;margin-right:8px;font-size:1.05rem;font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
+.lx-stat span{font-size:.8rem;color:var(--lux-muted)}
+.lx-face .lux-row{margin-top:14px}
+.lx-quiet-link{color:var(--lux-muted);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+/* Секции */
+.lx-sec{padding:64px 0}
+.lx-sec h2{font-family:var(--lux-font-display);font-size:clamp(1.8rem,4vw + 1rem,2.8rem);line-height:1.06;letter-spacing:-0.02em;margin:0 0 8px;text-wrap:balance}
+.lx-sec > .lx-wrap > p.lead{color:var(--lux-muted);max-width:var(--lux-measure);line-height:var(--lux-lh-body);margin:0 0 26px}
+.lx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--lux-s3)}
+.lx-agencies{padding-top:26px;border-top:1px solid var(--lux-hairline);margin-top:32px;scroll-margin-top:72px}
+.lx-steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.lx-steps li{display:grid;grid-template-columns:56px 1fr;gap:var(--lux-s3);padding:18px 0;border-top:1px solid var(--lux-hairline)}
+.lx-steps li:last-child{border-bottom:1px solid var(--lux-hairline)}
+.lx-steps .n{font-family:var(--lux-font-mono);color:var(--lux-accent-text);font-size:.85rem;padding-top:4px}
+.lx-steps h3{margin:0 0 6px;font-size:1.02rem}
+.lx-steps p{margin:0;color:var(--lux-muted);line-height:1.65}
+.lx-service{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:baseline;padding:18px 0;border-top:1px solid var(--lux-hairline)}
+.lx-service:last-of-type{border-bottom:1px solid var(--lux-hairline)}
+.lx-service h3{margin:0;font-size:1.02rem}
+.lx-service p{margin:0;color:var(--lux-muted);line-height:1.65;grid-column:1}
+.lx-service .price{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.lx-price{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--lux-s3)}
+.lx-price ul{list-style:none;margin:12px 0 0;padding:0}
+.lx-price li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--lux-hairline);font-size:.94rem}
+.lx-price li strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+details.lx-faq{border-top:1px solid var(--lux-hairline)}
+details.lx-faq:last-of-type{border-bottom:1px solid var(--lux-hairline)}
+details.lx-faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:600;min-height:44px}
+details.lx-faq summary::-webkit-details-marker{display:none}
+details.lx-faq summary::after{content:"+";float:right;color:var(--lux-accent-text)}
+details.lx-faq[open] summary::after{content:"–"}
+details.lx-faq p{color:var(--lux-muted);line-height:var(--lux-lh-body);margin:0 0 16px;max-width:var(--lux-measure)}
+/* 300 px на 320-экранном телефоне с полями 20+20 не влезают: колонка сжимается
+   до ширины контейнера, а не выталкивает страницу в горизонтальный скролл. */
+.lx-forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:var(--lux-s3)}
+.lx-forms iframe{width:100%;height:440px;border:1px solid var(--lux-hairline);border-radius:var(--lux-r-lg);background:transparent}
+footer.lx-foot{border-top:1px solid var(--lux-hairline);padding:32px 0 120px;color:var(--lux-muted);font-size:.9rem}
+footer.lx-foot a{color:inherit}
+.lx-foot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:var(--lux-s2);max-width:1120px;margin:0 auto;padding:0 20px}
+.lx-foot-grid h4{margin:0 0 10px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--lux-muted);font-family:var(--lux-font-mono);font-weight:400}
+.lx-foot-grid p{margin:0 0 6px}
+/* Биржа: табы */
+.vb-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 18px}
+.vb-tab{font:inherit;cursor:pointer;border:1px solid var(--lux-hairline);background:transparent;color:inherit;border-radius:999px;padding:10px 20px;min-height:44px}
+.vb-tab.is-active{background:var(--lux-accent);border-color:var(--lux-accent);color:var(--lux-accent-ink);font-weight:700}
+.vb-tab:focus-visible{outline:2px solid var(--lux-accent);outline-offset:2px}
+.vb-panel{display:none}
+.vb-panel.is-active{display:block}
+.vb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--lux-s3);margin:0 0 8px}
+.vb-card{border:1px solid var(--lux-hairline);border-radius:var(--lux-r-lg);padding:18px;background:var(--lux-card)}
+.vb-card h3{margin:0 0 8px;font-size:1.05rem}
+.vb-card p{margin:0 0 8px;color:var(--lux-muted);line-height:1.65}
+.vb-card .num{font-family:var(--lux-font-mono);opacity:.65;font-size:.8rem}
+.vb-points{border:1px dashed var(--lux-hairline);border-radius:var(--lux-r-lg);padding:18px;margin:22px 0}
+.vb-points h3{margin:0 0 8px}
+.vb-points p{margin:0 0 6px;color:var(--lux-muted);line-height:1.65}
+/* Появление */
+[data-rv]{opacity:0;transform:translateY(14px);transition:opacity .5s var(--lux-ease),transform .5s var(--lux-ease)}
+[data-rv].is-visible{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .lx-skel::after{animation:none}
+  .lx-tile span{transition:none;opacity:1}
+  [data-rv]{opacity:1;transform:none;transition:none}
+}
+@media (max-width:640px){
+  .lx-links{display:none}
+  .lx-sec{padding:44px 0}
+  /* Телефон: стена кадров идёт от края до края, текст остаётся в воздухе */
+  .lx-wrap.lx-face{padding-left:0;padding-right:0}
+  .lx-face h1,.lx-face-lead,.lx-face .lx-stats,.lx-face .lux-row,.lx-face .lx-peek-note{padding-left:14px;padding-right:14px}
+  .lx-peek{gap:3px}
+  .lx-tile{border-radius:0}
+  .lx-tile span{opacity:1;font-size:.72rem;padding:6px 8px}
+  /* Телефон: заголовок и подстрочник не имеют права съедать первый экран —
+     до правки стена кадров начиналась с 373 px, то есть человек видел текст,
+     а не кадры (замер 390 px, docs/26 §8). */
+  .lx-face{padding-top:14px}
+  .lx-face h1{font-size:clamp(1.75rem,6vw + .5rem,2.4rem);line-height:1.02;margin-bottom:8px}
+  .lx-face-lead{font-size:.95rem;line-height:1.5;margin-bottom:14px}
+}

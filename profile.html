@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!-- Профиль человека: витрина — посчитанные цифры и сетка живых кадров 1:1.
+     Чужой профиль — просмотр и подписка; свой — ссылки на ленту, письма
+     и настройки. Управление данными (режимы, ростер, согласия, аккаунт) —
+     на странице настроек, а не здесь.
+     Стили только из css/app.css: страница отдаётся со строгой политикой. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Профиль — Свет</title>
+  <meta name="description" content="Профиль: живые кадры, подписчики, дуэты.">
+  <meta name="robots" content="noindex">
+  <!-- Карточка для мессенджера — без имени человека: ссылку пересылают, а
+       предпросмотр не должен выдавать того, чего гость на странице не видит. -->
+  <meta property="og:title" content="Свет — профиль живого человека">
+  <meta property="og:description" content="Живые кадры с реальных съёмок. Смотреть — свободно, писать — по коду человека внутри.">
+  <meta property="og:type" content="profile">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:image" content="{{SITE}}/img/icon-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta name="theme-color" content="#111110">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js"></script>
+</head>
+<body class="sv-page-wide" data-tabbar>
+  <a class="sv-skip" href="#sv-main">К основному содержанию</a>
+
+  <div class="container sv-shell sv-shell--wide">
+    <header class="lux-topbar sv-top">
+      <a class="lux-btn lux-btn--small" href="stream.html">← Кадры</a>
+      <span class="lux-badge" id="sv-mode">проверяю связь</span>
+      <span class="sv-grow"></span>
+      <button class="lux-btn lux-btn--small" id="sv-theme-btn" type="button"
+              aria-pressed="false">Светлая тема</button>
+    </header>
+
+    <main id="sv-main">
+      <div class="is-hidden" id="sv-notice" role="alert" aria-live="assertive"></div>
+
+      <section class="lux-card sv-profile-head" aria-labelledby="sv-name">
+        <div class="sv-id">
+          <span class="sv-ava sv-ava--big" id="sv-ava" aria-hidden="true">С</span>
+          <div>
+            <h1 id="sv-name">загружаю…</h1>
+            <p class="sv-meta" id="sv-meta"></p>
+            <p class="sv-meta is-hidden" id="sv-role"></p>
+            <p class="sv-bio is-hidden" id="sv-bio"></p>
+            <!-- Интересы — данные человека внутри клуба: блок скрыт до ответа
+                 сервера и остаётся скрытым гостю и в демо-режиме. -->
+            <p class="sv-meta is-hidden" id="sv-interests"></p>
+          </div>
+        </div>
+        <dl class="sv-counts" id="sv-counts"></dl>
+        <div class="sv-actions lux-row lux-mt-2" id="sv-actions"></div>
+        <p class="sv-quiet" id="sv-trust-note" aria-live="polite"></p>
+        <p class="sv-quiet is-hidden" id="sv-handshakes" aria-live="polite"></p>
+      </section>
+
+      <section class="lux-card lux-mt-3 sv-highlights-card is-hidden" id="sv-highlights"
+               aria-labelledby="sv-highlights-title">
+        <h2 id="sv-highlights-title">Закреплённые истории</h2>
+        <div class="sv-highlights-row" id="sv-highlights-list"></div>
+        <p class="sv-meta is-hidden" id="sv-highlight-note">Снятие закрепа с истёкшей истории удаляет её совсем.</p>
+      </section>
+
+      <div class="sv-viewtabs lux-row" id="sv-viewtabs" role="tablist"
+           aria-label="Вид кадров профиля">
+        <button class="lux-btn lux-btn--small lux-tab is-active" id="sv-tab-grid"
+                role="tab" type="button" aria-selected="true"
+                aria-controls="sv-wall">Кадры</button>
+        <button class="lux-btn lux-btn--small lux-tab" id="sv-tab-mosaic"
+                role="tab" type="button" aria-selected="false"
+                aria-controls="sv-mosaic" tabindex="-1">Мозаика</button>
+        <button class="lux-btn lux-btn--small lux-tab is-hidden" id="sv-tab-archive"
+                role="tab" type="button" aria-selected="false"
+                aria-controls="sv-wall" tabindex="-1">Архив</button>
+      </div>
+      <p class="sv-quiet is-hidden" id="sv-archive-note">Архив виден только тебе. Публикация скрыта из профиля и ленты для других, но не удалена: её можно вернуть. Это не снятие по жалобе.</p>
+      <!-- Стена и её подписи — одна панель: подписи живут под своим кадром и
+           уходят вместе со стеной, а не висят над мозаикой. Архив показывается
+           в той же панели, но отдельным набором публикаций. -->
+      <div id="sv-wall" role="tabpanel" aria-labelledby="sv-tab-grid">
+        <!-- Подсказка о порядке видна только хозяину живой сетки: гость и демо
+              не получают ни её, ни кнопок закрепления и перемещения. -->
+        <p class="sv-quiet is-hidden" id="sv-grid-order-note">Закреплённые кадры идут первыми. Остальные — в порядке, который ты выберешь здесь же; без закрепления всё идёт по времени.</p>
+        <div class="sv-grid" id="sv-grid">
+          <!-- Квадратные скелетоны сетки до ответа сервера: настоящие кадры
+               встают на эти места, сетка не прыгает. `grid()` их сменяет. -->
+          <div class="sv-cell sv-cell--skel lux-skeleton" aria-hidden="true"></div>
+          <div class="sv-cell sv-cell--skel lux-skeleton" aria-hidden="true"></div>
+          <div class="sv-cell sv-cell--skel lux-skeleton" aria-hidden="true"></div>
+          <div class="sv-cell sv-cell--skel lux-skeleton" aria-hidden="true"></div>
+          <div class="sv-cell sv-cell--skel lux-skeleton" aria-hidden="true"></div>
+          <div class="sv-cell sv-cell--skel lux-skeleton" aria-hidden="true"></div>
+        </div>
+        <div class="sv-caps" id="sv-caps"></div>
+      </div>
+      <div class="sv-albums is-hidden" id="sv-albums" aria-label="Папки"></div>
+      <div class="sv-mosaic is-hidden" id="sv-mosaic" role="tabpanel"
+           aria-labelledby="sv-tab-mosaic"></div>
+      <div class="lux-empty is-hidden" id="sv-empty">
+        <b>Кадров пока нет</b>
+        <p>Первый кадр выкладывается на странице съёмки.</p>
+        <p><a class="lux-btn lux-btn--primary" href="compose.html">Снять кадр</a></p>
+      </div>
+
+      <!-- Доверие — доказательство под сеткой, а не перед кадрами: витрина
+           сначала показывает работу человека, потом его статусы. -->
+      <section class="lux-card lux-mt-3 sv-trust-card is-hidden" id="sv-trust" aria-labelledby="sv-trust-title">
+        <h2 id="sv-trust-title">Живой человек</h2>
+        <ul class="sv-list" id="sv-trust-list"></ul>
+      </section>
+
+      <section class="lux-mt-3 is-hidden" id="sv-saved" aria-labelledby="sv-saved-title">
+        <h2 id="sv-saved-title">Сохранённое</h2>
+        <p class="sv-quiet">То, к чему ты возвращаешься: чужие закладки и подборки
+          не видит никто, даже гарант.</p>
+        <div class="sv-saved-controls is-hidden" id="sv-saved-controls">
+          <div class="lux-row sv-saved-collections" id="sv-saved-collections" aria-label="Подборки"></div>
+          <div class="lux-row sv-saved-actions" id="sv-saved-collection-actions"></div>
+        </div>
+        <div class="sv-grid" id="sv-saved-grid"></div>
+        <p class="sv-quiet is-hidden" id="sv-saved-empty"></p>
+      </section>
+
+      <p class="form-alt lux-mt-3"><a href="rules.html" target="_blank" rel="noopener">
+        Правила сообщества</a> — что можно публиковать и как жаловаться.</p>
+    </main>
+  </div>
+
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/profile.js"></script>
+</body>
+</html>

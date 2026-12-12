@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!-- «Тебе» — не лента уведомлений, а список того, где нужен человек: порука за
+     приглашённого, твои свободные коды, сделки и письма. Просмотры анкеты живут
+     отдельной полосой: они ничего не требуют, но именно они — самая честная
+     причина заглянуть. Красная точка зажигается только по первому. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тебе — Свет</title>
+  <meta name="description" content="Дела, которые ждут тебя: порука, сделки, письма, просмотры анкеты.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111110">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js" id="sv-theme"></script>
+</head>
+<body class="sv-page-inbox" data-tabbar>
+  <a class="sv-skip" href="#sv-main">К основному содержанию</a>
+
+  <div class="container sv-shell">
+    <header class="lux-topbar sv-top">
+      <a class="sv-brand" href="stream.html">Свет</a>
+      <span class="sv-grow"></span>
+      <button class="lux-btn lux-btn--small" id="sv-refresh" type="button">Обновить</button>
+      <a class="lux-btn lux-btn--small" id="sv-who" href="login.html">Войти</a>
+    </header>
+
+    <main id="sv-main">
+      <h1 class="sv-title">Тебе</h1>
+
+      <section class="lux-card lux-mt-3" id="sv-model-doors"
+               aria-labelledby="sv-model-doors-title">
+        <h2 id="sv-model-doors-title">Мои возможности</h2>
+        <p class="lux-muted">Три двери, которые открыты модели: анкета и доступы,
+          агентства, портфолио из живых кадров.</p>
+        <ul>
+          <li><a class="sv-door-link" href="settings.html#sv-anketa">Анкета и доступы</a></li>
+          <li><a class="sv-door-link" href="agents.html">Агентства, которые ищут людей на съёмку</a></li>
+          <li><a class="sv-door-link" href="profile.html">Моё портфолио</a></li>
+        </ul>
+      </section>
+
+      <div class="is-hidden" id="sv-notice" role="alert" aria-live="assertive"></div>
+
+      <div class="lux-empty is-hidden" id="sv-login-note">
+        <b>Здесь только твои дела</b>
+        <p>Список ждут поруки, сделки и письма — всё это видно человеку внутри
+          клуба. Войди по коду.</p>
+        <p><a class="lux-btn lux-btn--primary" href="login.html">Войти или зарегистрироваться</a></p>
+      </div>
+
+      <section class="lux-card is-hidden" id="sv-need" aria-labelledby="sv-need-title">
+        <h2 id="sv-need-title">Приглашения</h2>
+        <p class="sv-quiet" id="sv-codes"></p>
+        <ul class="sv-list" id="sv-need-list"></ul>
+        <p class="lux-mt-2">
+          <a class="lux-btn lux-btn--small" href="settings.html#sv-invites">Подтвердить в настройках</a>
+        </p>
+      </section>
+
+      <section class="lux-card is-hidden" id="sv-activity" aria-labelledby="sv-activity-title">
+        <h2 id="sv-activity-title">Активность</h2>
+        <p class="sv-quiet">Отклики на твои кадры и профиль: лайки, комментарии, ответы и подписки.</p>
+        <ul class="sv-list" id="sv-activity-list"></ul>
+      </section>
+
+      <section class="lux-card is-hidden" id="sv-deals" aria-labelledby="sv-deals-title">
+        <h2 id="sv-deals-title">Сделки</h2>
+        <p class="sv-quiet">Статусы читаются из книги сделок площадки. Деньги идут
+          мимо счёта площадки: клиент платит модели, модель — агенту.</p>
+        <ul class="sv-list" id="sv-deals-list"></ul>
+      </section>
+
+      <section class="lux-card is-hidden" id="sv-mail" aria-labelledby="sv-mail-title">
+        <h2 id="sv-mail-title">Письма</h2>
+        <p class="sv-quiet" id="sv-mail-note"></p>
+        <ul class="sv-list" id="sv-mail-list"></ul>
+      </section>
+
+      <section class="lux-card is-hidden" id="sv-views" aria-labelledby="sv-views-title">
+        <h2 id="sv-views-title">Кто смотрел твою анкету</h2>
+        <p class="sv-quiet">Просмотры непубличного — то, что человек вправе знать
+          про себя всегда. Здесь нет счётчика «для красоты»: каждая строка —
+          запись в журнале.</p>
+        <ul class="sv-list" id="sv-views-list"></ul>
+      </section>
+
+      <div class="lux-empty is-hidden" id="sv-quiet">
+        <b>Пока тихо</b>
+        <p>Никто не ждёт твоего слова, сделок и писем нет. Это не пустота
+          площадки — это спокойный день: загляни завтра.</p>
+        <p><a class="lux-btn" href="stream.html">Открыть ленту</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/inbox.js"></script>
+</body>
+</html>

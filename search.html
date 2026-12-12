@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- Поиск по площадке: сначала люди, потом слова в кадрах. Это не «рекомендации»
+     и не алгоритм — здесь человек сам называет, кого ищет, и получает тех,
+     кто есть на самом деле. Лента остаётся хронологической (docs/33 §0). -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Поиск — Свет</title>
+  <meta name="description" content="Поиск по людям и живым кадрам «Света».">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111110">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js" id="sv-theme"></script>
+</head>
+<body class="sv-page-search" data-tabbar>
+  <a class="sv-skip" href="#sv-main">К основному содержанию</a>
+
+  <div class="container sv-shell">
+    <header class="lux-topbar sv-top">
+      <a class="sv-brand" href="stream.html">Свет</a>
+      <span class="sv-grow"></span>
+      <a class="sv-icon-btn" href="inbox.html" aria-label="Тебе">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></svg>
+      </a>
+      <a class="lux-btn lux-btn--small" id="sv-who" href="login.html">Войти</a>
+    </header>
+
+    <main id="sv-main">
+      <h1 class="sv-title">Поиск</h1>
+
+      <form id="sv-form" role="search">
+        <div class="sv-field">
+          <label class="lux-label" for="sv-q">Кого или что ищем</label>
+          <input class="lux-input" type="search" id="sv-q" name="q" autocomplete="off"
+                 placeholder="Ник, имя или ниша">
+        </div>
+        <div class="sv-field">
+          <label class="lux-label lux-mt-2 sv-search-interest" for="sv-interest">Интерес внутри клуба</label>
+          <input class="lux-input" type="search" id="sv-interest" autocomplete="off"
+                 placeholder="Например, бокс или фотография">
+        </div>
+      </form>
+
+      <div class="sv-recent is-hidden" id="sv-recent" aria-live="polite">
+        <span class="sv-quiet">Недавно искали:</span>
+        <span class="sv-recent-list" id="sv-recent-list"></span>
+      </div>
+
+      <div class="is-hidden" id="sv-notice" role="alert" aria-live="assertive"></div>
+
+      <!-- «Кто здесь» — не рекомендация: каталог живых людей, который уже
+           существует на сервере. Пока человек не набрал запрос, площадка
+           показывает тех, кто есть, а не пустоту. -->
+      <section class="is-hidden" id="sv-directory" aria-labelledby="sv-directory-title">
+        <h2 id="sv-directory-title" class="sv-quiet">Кто здесь</h2>
+        <p class="sv-quiet">Люди площадки — каталогом, без «похожих».</p>
+        <div class="sv-people-list" id="sv-directory-list"></div>
+      </section>
+
+      <section class="is-hidden" id="sv-people" aria-labelledby="sv-people-title">
+        <h2 id="sv-people-title" class="sv-quiet">Люди</h2>
+        <div class="sv-people-list" id="sv-people-list"></div>
+      </section>
+
+      <section class="is-hidden" id="sv-frames" aria-labelledby="sv-frames-title">
+        <h2 id="sv-frames-title" class="sv-quiet">Кадры</h2>
+        <p class="sv-quiet">По подписям кадров.</p>
+        <div class="sv-frames-list" id="sv-frames-list"></div>
+      </section>
+
+      <div class="lux-empty is-hidden" id="sv-none">
+        <b>Никого не нашли</b>
+        <p>Если человека здесь нет — его и правда нет.</p>
+        <p><a class="lux-btn lux-btn--primary" href="settings.html#sv-invites">Пригласить человека</a></p>
+      </div>
+
+      <div class="lux-empty" id="sv-start">
+        <b>Начни с имени</b>
+        <p>Ник, имя или ниша.</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/search.js"></script>
+</body>
+</html>

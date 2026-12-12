@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1A13"/>
+      <stop offset="55%" stop-color="#15120F"/>
+      <stop offset="100%" stop-color="#0F0E0C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.8" cy="0.2" r="0.55">
+      <stop offset="0%" stop-color="#C9F31D" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#C9F31D" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect width="800" height="1000" fill="url(#glow)"/>
+
+  <g stroke="#F2EFE9" stroke-opacity="0.05" stroke-width="1">
+    <line x1="133" y1="0" x2="133" y2="1000"/>
+    <line x1="266" y1="0" x2="266" y2="1000"/>
+    <line x1="400" y1="0" x2="400" y2="1000"/>
+    <line x1="533" y1="0" x2="533" y2="1000"/>
+    <line x1="666" y1="0" x2="666" y2="1000"/>
+    <line x1="0" y1="166" x2="800" y2="166"/>
+    <line x1="0" y1="333" x2="800" y2="333"/>
+    <line x1="0" y1="500" x2="800" y2="500"/>
+    <line x1="0" y1="666" x2="800" y2="666"/>
+    <line x1="0" y1="833" x2="800" y2="833"/>
+  </g>
+
+  <g stroke="#C9F31D" stroke-opacity="0.3" stroke-width="1">
+    <line x1="40" y1="0" x2="40" y2="10"/>
+    <line x1="40" y1="990" x2="40" y2="1000"/>
+    <line x1="760" y1="0" x2="760" y2="10"/>
+    <line x1="760" y1="990" x2="760" y2="1000"/>
+    <line x1="0" y1="60" x2="10" y2="60"/>
+    <line x1="0" y1="940" x2="10" y2="940"/>
+    <line x1="790" y1="60" x2="800" y2="60"/>
+    <line x1="790" y1="940" x2="800" y2="940"/>
+  </g>
+
+  <g fill="none" stroke-linecap="round">
+    <rect x="140" y="150" width="560" height="560" stroke="#C9F31D" stroke-opacity="0.45" stroke-width="2"/>
+    <rect x="184" y="196" width="520" height="520" stroke="#C9F31D" stroke-opacity="0.16" stroke-width="1"/>
+    <rect x="228" y="110" width="488" height="540" stroke="#C9F31D" stroke-opacity="0.08" stroke-width="1"/>
+    <rect x="150" y="160" width="540" height="540" stroke="#F2EFE9" stroke-opacity="0.12" stroke-width="1"/>
+  </g>
+
+  <g stroke="#C9F31D" stroke-opacity="0.7" stroke-width="2.5" stroke-linecap="round">
+    <path d="M140 150 V196 H186"/>
+    <path d="M700 150 V196 H654"/>
+    <path d="M140 710 V664 H186"/>
+    <path d="M700 710 V664 H654"/>
+  </g>
+
+  <rect x="184" y="196" width="64" height="64" fill="#C9F31D" fill-opacity="0.14" stroke="#C9F31D" stroke-opacity="0.35" stroke-width="1"/>
+  <rect x="636" y="644" width="44" height="44" fill="#C9F31D" fill-opacity="0.9"/>
+  <circle cx="400" cy="430" r="110" fill="none" stroke="#F2EFE9" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 6"/>
+
+  <text transform="rotate(-90 52 420)" x="52" y="420" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="6" fill="#F2EFE9" fill-opacity="0.35">CAMPAIGN / 2026</text>
+
+  <g font-family="JetBrains Mono, monospace">
+    <text x="64" y="96" font-size="12" letter-spacing="5" fill="#F2EFE9" fill-opacity="0.35">КАМПАНИЯ — БРЕНД</text>
+    <text x="736" y="96" font-size="12" letter-spacing="5" fill="#F2EFE9" fill-opacity="0.35" text-anchor="end">COMMERCIAL</text>
+    <text x="64" y="928" font-size="11" letter-spacing="4" fill="#F2EFE9" fill-opacity="0.4">СЕТКА 05 × 06</text>
+    <text x="736" y="928" font-size="11" letter-spacing="4" fill="#C9F31D" fill-opacity="0.6" text-anchor="end">РАСКАДРОВКА ГОТОВА</text>
+  </g>
+
+  <text x="664" y="830" text-anchor="end" font-family="Prata, Georgia, serif" font-size="140" fill="#F2EFE9" letter-spacing="-2">МАРИЯ</text>
+  <text x="664" y="884" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="16" letter-spacing="8" fill="#C9F31D">COMMERCIAL — 27</text>
+
+  <rect width="800" height="1000" filter="url(#noise)" opacity="0.04"/>
+</svg>

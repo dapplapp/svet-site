@@ -1,0 +1,3022 @@
+/* ==========================================================================
+ * Свет — слой приложения поверх Luxe (страницы ядра: лента, профиль, вход,
+ * правила). Один файл, ноль зависимостей, ноль запросов наружу.
+ *
+ * Правило этого слоя: в HTML нет ни <style>, ни style="", ни инлайн-скриптов —
+ * иначе строгая политика безопасности (Content-Security-Policy без unsafe-inline)
+ * просто не даст странице работать. Проверяет tests/test_front.py.
+ * ========================================================================== */
+
+/* ---------- 1. Каркас страницы ---------- */
+
+body .sv-shell {
+  max-width: 660px;
+  margin: 0 auto;
+}
+
+body .sv-shell--wide {
+  max-width: 760px;
+}
+
+/* Ширина колонки приложения — один адрес для оболочки и таббара: на широком
+   экране они заканчиваются вместе, а не тянутся через всё окно. */
+body {
+  --sv-shell-width: 660px;
+}
+
+body.sv-page-wide {
+  --sv-shell-width: 760px;
+}
+
+body.sv-page-feed {
+  --sv-shell-width: 620px;
+}
+
+body .sv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lux-s1);
+  flex-wrap: wrap;
+  padding: var(--lux-s1) 0;
+  margin-bottom: var(--lux-s2);
+}
+
+/* ---------- 2. Мелкая типографика и цифры ---------- */
+
+body .sv-meta {
+  font-family: var(--lux-font-mono);
+  font-size: var(--lux-t-micro);
+  letter-spacing: 0.08em;
+  color: var(--lux-meta);
+}
+
+/* Слово поручителя, а не «есть кадр»: пометка стоит рядом с ником и не
+   спорит с именем. Значок — из общего набора, текст — обычный, поэтому
+   пометка читается и без картинки. */
+body .sv-live-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  color: var(--lux-meta);
+  font-family: var(--lux-font-mono);
+  font-size: var(--lux-t-micro);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* Кнопки съёмки: значок над подписью, с воздухом между ними. */
+body .sv-compose-entry {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 56px;
+}
+
+body #sv-upload .lux-switch > span:last-child {
+  font-size: var(--lux-t-small);
+  color: var(--lux-meta);
+}
+
+/* Подсказка зума: видна при фокусе или наведении, не ловит тап. */
+body .sv-zoom-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--lux-r-md);
+  background: var(--lux-glass);
+  color: var(--lux-ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--lux-ease);
+}
+
+body [data-zoom]:focus-visible + .sv-zoom-hint,
+body .sv-cell:hover .sv-zoom-hint,
+body .sv-mosaic-cell:hover .sv-zoom-hint {
+  opacity: 1;
+}
+
+body .sv-state b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body .sv-state b > .sv-ic {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--lux-accent-text);
+}
+
+/* Знак слова поручителя — фирменная галочка в круге, а не строчная иконка. */
+body #sv-trust-title .sv-ic {
+  margin-right: 8px;
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 6px;
+  border-radius: var(--lux-r-pill);
+  background: var(--lux-accent);
+  color: var(--lux-accent-ink);
+  vertical-align: middle;
+}
+
+body .sv-multi .sv-ic {
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+body .sv-list li > .sv-ic {
+  margin-right: 6px;
+  color: var(--lux-accent-text);
+  vertical-align: middle;
+}
+
+/* Знак кадра без слова поручителя: та же геометрия, но без галочки человека. */
+body .sv-live-mark.is-frame .sv-ic {
+  color: var(--lux-meta);
+}
+
+body .sv-live-mark .sv-ic {
+  width: 12px;
+  height: 12px;
+  color: var(--lux-accent-text);
+}
+
+body .sv-num {
+  font-family: var(--lux-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+body .sv-quiet {
+  color: var(--lux-meta);
+  font-size: var(--lux-t-small);
+  line-height: 1.6;
+}
+
+/* ---------- 3. Инициал вместо аватара (живых фото профилей пока нет) ---------- */
+
+body .sv-ava {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-family: var(--lux-font-display);
+  font-size: 1.15rem;
+  color: var(--lux-ink);
+  background: var(--lux-card);
+  border: 1px solid var(--lux-hairline);
+}
+
+body .sv-ava--big {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--lux-r-lg);
+  font-size: 2rem;
+}
+
+/* Аватар — свой живой кадр, обрезанный по форме инициала. Пока кадра нет,
+   остаётся буква: пустая картинка читалась бы как поломка. */
+body .sv-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  display: block;
+}
+
+body .sv-ava--image {
+  padding: 0;
+  overflow: hidden;
+}
+
+body .sv-bio {
+  margin: 6px 0 0;
+  max-width: 46ch;
+  line-height: 1.55;
+}
+
+body .sv-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: var(--lux-s1);
+  margin-top: var(--lux-s2);
+}
+
+body .sv-avatar-choice {
+  padding: 0;
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-md);
+  background: var(--lux-card);
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 1 / 1;
+  min-width: var(--lux-tap);
+  transition: border-color 0.18s var(--lux-ease), transform 0.18s var(--lux-ease);
+}
+
+body .sv-avatar-choice:hover,
+body .sv-avatar-choice:focus-visible {
+  border-color: var(--lux-accent);
+}
+
+body .sv-avatar-choice:active {
+  transform: scale(0.97);
+}
+
+body .sv-avatar-choice img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+body .sv-avatar-choice.is-active {
+  outline: 2px solid var(--lux-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 4. Карточка кадра ---------- */
+
+body .sv-card {
+  margin: 0 0 var(--lux-s2);
+  padding: var(--lux-s2);
+}
+
+body .sv-head {
+  display: flex;
+  align-items: center;
+  gap: var(--lux-s1);
+  flex-wrap: wrap;
+  margin: 0 0 var(--lux-s2);
+}
+
+body .sv-head .sv-name {
+  font-weight: 700;
+  text-decoration: none;
+  /* Видимый текст остаётся мелким, но палец попадает в 44px. */
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lux-tap);
+}
+
+body .sv-grow {
+  flex: 1 1 auto;
+  min-width: 8px;
+}
+
+body .sv-shot {
+  position: relative;
+  border-radius: var(--lux-r-md);
+  overflow: hidden;
+  background: var(--lux-frame-warm);
+}
+
+body .sv-shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+/* Скелетон ленты повторяет карточку: квадрат кадра и две строки текста.
+   Карточка встаёт на это место без сдвига уже нарисованного. */
+body .sv-skel-card {
+  margin: 0 0 var(--lux-s2);
+}
+
+body .sv-skel-media {
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  border-radius: 0;
+}
+
+body .sv-skel-line {
+  min-height: 0;
+  height: 14px;
+  margin: var(--lux-s1) var(--lux-s1) 0;
+  border-radius: var(--lux-r-pill);
+}
+
+body .sv-skel-line--short {
+  width: 55%;
+}
+
+body .sv-cap {
+  margin: var(--lux-s1) 0 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+body .sv-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lux-s1);
+  flex-wrap: wrap;
+  margin-top: var(--lux-s1);
+}
+
+body .sv-like {
+  min-height: var(--lux-tap);
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-pill);
+  padding: 0 var(--lux-s2);
+  background: transparent;
+  color: inherit;
+  transition: background-color 0.2s var(--lux-ease), border-color 0.2s var(--lux-ease);
+}
+
+body .sv-like[aria-pressed="true"] {
+  background: var(--lux-accent);
+  border-color: var(--lux-accent);
+  color: var(--lux-accent-ink);
+  font-weight: 700;
+}
+
+body .sv-ic {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: block;
+}
+
+body .sv-like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+body .sv-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: var(--lux-meta);
+  border-radius: var(--lux-r-pill);
+  padding: 0 var(--lux-s1);
+  /* Зона касания по системе (44 pt): без неё ряд действий ленты был 20 px
+     высотой и палец промахивался (живой замер 390 px). Ширина тоже 44 —
+     иконка-одиночка не должна быть уже пальца. */
+  min-height: var(--lux-tap);
+  min-width: var(--lux-tap);
+}
+
+body .sv-ghost:hover,
+body .sv-ghost:focus-visible {
+  color: var(--lux-ink);
+}
+
+/* ---------- 5. Комментарии ---------- */
+
+body .sv-list {
+  list-style: none;
+  margin: var(--lux-s1) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lux-s1);
+}
+
+body .sv-list li {
+  border-left: 2px solid var(--lux-hairline);
+  padding-left: var(--lux-s1);
+  font-size: var(--lux-t-small);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* Ответы — один уровень: отступ и тихая черта акцента. Ветка остаётся
+   читаемой на телефоне и не уезжает лесенкой за экран. */
+body .sv-list li.sv-comment.is-reply {
+  margin-left: var(--lux-s3);
+  border-left-color: var(--lux-accent);
+  padding-left: var(--lux-s2);
+}
+
+body .sv-reply,
+body .sv-report,
+body .sv-remove,
+body .sv-reply-cancel {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0 0 0 var(--lux-s1);
+  color: var(--lux-meta);
+  font: inherit;
+  font-size: var(--lux-t-micro);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+body .sv-reply:hover,
+body .sv-report:hover,
+body .sv-reply-cancel:hover {
+  color: var(--lux-accent-text);
+}
+
+body .sv-remove:hover {
+  color: var(--lux-danger-text);
+}
+
+body .sv-form {
+  display: flex;
+  gap: var(--lux-s1);
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin-top: var(--lux-s1);
+}
+
+body .sv-form input {
+  flex: 1 1 200px;
+}
+
+/* ---------- 6. Загрузка кадра ---------- */
+
+body .sv-upload {
+  display: grid;
+  gap: var(--lux-s1);
+  margin: 0 0 var(--lux-s3);
+}
+
+body .sv-preview {
+  width: 108px;
+  height: 108px;
+  border-radius: var(--lux-r-md);
+  object-fit: cover;
+  border: 1px solid var(--lux-hairline);
+  background: var(--lux-card);
+  display: none;
+}
+
+body .sv-preview.is-on {
+  display: block;
+}
+
+body .sv-counter {
+  font-variant-numeric: tabular-nums;
+}
+
+body .sv-counter.is-near {
+  color: var(--lux-warn-text);
+}
+
+/* ---------- 7. Профиль ---------- */
+
+body .sv-id {
+  display: flex;
+  align-items: center;
+  gap: var(--lux-s2);
+  flex-wrap: wrap;
+}
+
+body .sv-id h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+body .sv-counts {
+  display: flex;
+  gap: var(--lux-s3);
+  flex-wrap: wrap;
+  margin: var(--lux-s2) 0;
+}
+
+body .sv-counts div {
+  text-align: center;
+  margin: 0;
+}
+
+body .sv-counts dt {
+  margin: 0;
+}
+
+body .sv-counts dd {
+  margin: 0;
+}
+
+body .sv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--lux-s1);
+  margin: var(--lux-s2) 0 var(--lux-s3);
+}
+
+/* Паспарту — не скелетону: ячейка-скелетон (`sv-cell--skel`) обязана
+   показать шиммер `.lux-skeleton`, а не заливаться тёплым встык. */
+body .sv-cell:not(.sv-cell--skel) {
+  position: relative;
+  margin: 0;
+  border-radius: var(--lux-r-md);
+  overflow: hidden;
+  /* Тёплое паспарту вместо серой подложки: ячейка до загрузки и пустой
+     кадр читаются как рамка, а не как поломка. */
+  background: var(--lux-frame-warm);
+}
+
+body .sv-cell {
+  position: relative;
+  margin: 0;
+  border-radius: var(--lux-r-md);
+  overflow: hidden;
+}
+
+body .sv-cell-frame {
+  position: relative;
+}
+
+body .sv-cell img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+
+/* Скелет-Ячейка и пустой кадр держат ту же геометрию, что настоящая сетка:
+   сетка не прыгает ни при загрузке, ни при отсутствии файла. */
+body .sv-cell--skel {
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+}
+
+body .sv-cell-frame.is-empty {
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  background: var(--lux-frame-warm);
+}
+
+body .sv-cell-frame.is-empty::after {
+  content: "кадра пока нет";
+  font-family: var(--lux-font-mono);
+  font-size: var(--lux-t-micro);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--lux-muted);
+}
+
+body .sv-cell-frame.is-empty img {
+  display: none;
+}
+
+body .sv-cell figcaption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 6px 8px;
+  font-family: var(--lux-font-mono);
+  font-size: var(--lux-t-micro);
+  color: var(--lux-ink);
+  background: var(--lux-glass);
+  opacity: 0;
+  transition: opacity 0.2s var(--lux-ease);
+}
+
+/* Счётчики под кадром в профиле: значки из набора и цифры рядом с ними.
+   Значок по набору `SvetUI.icon` — тот же, что в ленте, иначе сетка и лента
+   говорят о лайках разными голосами (docs/30 §4). */
+body .sv-cell-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+body .sv-cell-meta .sv-ic {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  vertical-align: -2px;
+}
+
+body .sv-multi {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(17, 17, 16, 0.72);
+  color: #fff;
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+body .sv-mosaic-cell .sv-multi {
+  top: 6px;
+  right: 6px;
+}
+
+body .sv-cell:hover figcaption,
+body .sv-cell:focus-within figcaption {
+  opacity: 1;
+}
+
+/* Кнопка «Убрать кадр» на сетке автора: на телефоне наведения нет, поэтому она
+   видна всегда и имеет размер касания из дизайн-системы, а не «иконка 20 px». */
+body .sv-cell-drop {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-height: var(--lux-tap);
+  min-width: var(--lux-tap);
+  opacity: 0.94;
+}
+
+body .sv-cell:hover .sv-cell-drop,
+body .sv-cell:focus-within .sv-cell-drop {
+  opacity: 1;
+}
+
+body .sv-cell-actions .sv-cell-drop {
+  position: static;
+  opacity: 1;
+}
+
+body .sv-cell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 2px;
+  border-top: 1px solid var(--lux-hairline);
+  background: var(--lux-card);
+}
+
+body .sv-cell-actions .lux-btn--small {
+  font-size: var(--lux-t-small);
+}
+
+body .sv-cell-actions .sv-icon-action {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 56px;
+  max-width: 68px;
+  min-height: var(--lux-tap);
+  padding: 2px 3px;
+}
+
+body .sv-action-label {
+  font-size: 0.62rem;
+  line-height: 1.1;
+  color: var(--lux-meta);
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+body .sv-cover-pick {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+  margin-top: var(--lux-s3);
+}
+
+body .sv-cover-choice {
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-md);
+  padding: 4px;
+  background: var(--lux-card);
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+}
+
+body .sv-cover-choice img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: calc(var(--lux-r-md) - 4px);
+}
+
+body .sv-cover-choice.is-active {
+  border-color: var(--lux-accent);
+  box-shadow: 0 0 0 1px var(--lux-accent);
+}
+
+/* ---------- Вид кадров профиля: вкладки, стена, подписи, мозаика ---------- */
+/* Вкладки — переключатель с видимым состоянием: включённая залита акцентом,
+   как пилюля согласия, обе 44pt. Раньше обе выглядели одинаково, и выбранный
+   вид нельзя было отличить от невыбранного (живая проба 13.11.2026). */
+body .sv-viewtabs {
+  margin: var(--lux-s5) 0 var(--lux-s3);
+  gap: var(--lux-s1);
+}
+
+body .sv-viewtabs .lux-tab {
+  min-height: var(--lux-tap);
+  border-radius: var(--lux-r-pill);
+  color: var(--lux-meta);
+}
+
+body .sv-viewtabs .lux-tab.is-active {
+  background: var(--lux-accent);
+  border-color: var(--lux-accent);
+  color: var(--lux-accent-ink);
+  font-weight: 700;
+}
+
+/* Подписи кадров — полоса под стеной в те же три колонки: видно, чья это
+   подпись. Раньше это были абзацы после стены с чужим зазором браузера
+   (1em), и они оставались на экране в мозаике, где им не место. */
+body .sv-caps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--lux-s1);
+  margin: var(--lux-s1) 0 var(--lux-s3);
+}
+
+body .sv-caps p {
+  margin: 0;
+  font-size: var(--lux-t-micro);
+  line-height: 1.45;
+  color: var(--lux-meta);
+  overflow-wrap: anywhere;
+}
+
+/* Мозаика профиля: кадр целиком в своих пропорциях, без обрезки. Колонки —
+   CSS, поэтому низ может быть неровным, а при ленивой загрузке возможен
+   небольшой сдвиг: это названо в спеке `mosaic-profile` и принято. Счётчики
+   видны всегда (на телефоне наведения нет), значки — из того же набора. */
+body .sv-mosaic {
+  columns: 3;
+  column-gap: var(--lux-s1);
+  margin: var(--lux-s2) 0 var(--lux-s3);
+}
+
+body .sv-mosaic-cell {
+  position: relative;
+  margin: 0 0 var(--lux-s1);
+  break-inside: avoid;
+  border-radius: var(--lux-r-md);
+  overflow: hidden;
+  background: var(--lux-card);
+}
+
+body .sv-mosaic-cell img {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: zoom-in;
+}
+
+body .sv-mosaic-cell figcaption {
+  position: static;
+  opacity: 1;
+  padding: 6px 8px;
+  font-family: var(--lux-font-mono);
+  font-size: var(--lux-t-micro);
+  color: var(--lux-ink);
+  background: transparent;
+}
+
+/* ---------- 8. Вход и регистрация ---------- */
+
+body .sv-tabs {
+  display: flex;
+  gap: var(--lux-s1);
+  margin: 0 0 var(--lux-s2);
+}
+
+body .sv-search-interest {
+  font-size: var(--lux-t-micro);
+}
+
+body .sv-field {
+  margin: 0 0 var(--lux-s2);
+}
+
+body .sv-field input,
+body .sv-field select,
+body .sv-field textarea {
+  width: 100%;
+}
+
+/* Пароль и глаз — одна строка: кнопка не висит отдельным рядом под полем. */
+.sv-pass-row {
+  display: flex;
+  gap: var(--lux-s1);
+  align-items: stretch;
+}
+.sv-pass-row .lux-input {
+  flex: 1;
+  min-width: 0;
+}
+#sv-reveal {
+  flex: 0 0 var(--lux-tap);
+  margin-top: 0;
+}
+
+body .sv-checks {
+  display: grid;
+  gap: var(--lux-s1);
+  margin: var(--lux-s2) 0;
+  border: 0;
+  padding: 0;
+}
+
+body .sv-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  /* Галочка и подпись — одна цель касания: 22px квадрат сам по себе
+     слишком мал для пальца (docs/30, правило 44 pt). */
+  min-height: var(--lux-tap);
+  font-size: var(--lux-t-small);
+  line-height: 1.5;
+}
+
+body .sv-check input {
+  flex: none;
+  margin-top: 2px;
+}
+
+body .sv-error {
+  color: var(--lux-danger-text);
+  font-size: var(--lux-t-small);
+  margin: 6px 0 0;
+}
+
+/* ---------- 9. Появление карточек (шёпотом, и никак при reduced-motion) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  body .sv-reveal {
+    animation: sv-rise 0.45s var(--lux-ease) both;
+  }
+
+  body .sv-delay-1 { animation-delay: 45ms; }
+  body .sv-delay-2 { animation-delay: 90ms; }
+  body .sv-delay-3 { animation-delay: 135ms; }
+  body .sv-delay-4 { animation-delay: 180ms; }
+  body .sv-delay-5 { animation-delay: 225ms; }
+
+  @keyframes sv-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+}
+
+/* ---------- 10. Модалка и зум ---------- */
+
+body .sv-zoom-img {
+  display: block;
+  max-width: 100%;
+  border-radius: var(--lux-r-md);
+}
+
+/* Тот же свет, что у профиля, — на полях кадра во весь экран: тон ставит
+   `openZoom` по копии под пальцем; без сэмпла панель как раньше. */
+body .sv-zoom-panel {
+  isolation: isolate;
+  background:
+    radial-gradient(120% 90% at 50% 0%,
+      hsl(var(--sv-amb-h, 80) var(--sv-amb-s, 50%) 55% / calc(0.22 * var(--sv-amb-a, 0))),
+      transparent 70%),
+    var(--lux-bg);
+  transition: --sv-amb-h 0.6s var(--lux-ease), --sv-amb-s 0.6s var(--lux-ease),
+    --sv-amb-a 0.6s var(--lux-ease);
+}
+
+/* ---------- 11. Правила сообщества ---------- */
+
+body .sv-rules {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: var(--lux-s4);
+}
+
+body .sv-rules h2 {
+  margin: 0 0 6px;
+  font-size: var(--lux-t-h3);
+}
+
+body .sv-rules p {
+  margin: 0 0 var(--lux-s1);
+  line-height: 1.65;
+}
+
+body .sv-rules ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.65;
+}
+
+body .sv-rules li {
+  margin: 0 0 6px;
+}
+
+body .sv-rules section {
+  margin: 0 0 var(--lux-s2);
+  padding: var(--lux-s2);
+}
+
+body .sv-jump {
+  display: flex;
+  gap: var(--lux-s1);
+  flex-wrap: wrap;
+  margin: 0 0 var(--lux-s3);
+}
+
+/* ---------- 12. Правила касания и ссылок в слое приложения ---------- */
+
+body .sv-top .lux-btn--small,
+body .sv-top a.lux-btn {
+  min-height: var(--lux-tap);
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Акцентный цвет — для ссылок-переходов. Кнопка внутри того же контейнера
+   (`.lux-btn--primary` в пустом экране, в «Тебе», в карточке) красится своими
+   токенами: без `:not()` ссылка-кнопка получала цвет текста от контейнера и
+   садилась на фон того же цвета — на 390 это было невидимое «Войти или
+   зарегистрироваться» (живая проба контраста, 06.11.2026). */
+body .sv-card a:not(.lux-btn),
+body .sv-cell a:not(.lux-btn),
+body .lux-empty a:not(.lux-btn),
+body .sv-quiet a:not(.lux-btn),
+body .sv-rules a:not(.lux-btn) {
+  color: var(--lux-accent-text);
+}
+
+/* Все кнопки карточки — 44pt: правило касания из дизайн-системы, а не пожелание */
+body .sv-card .lux-btn--small,
+body .sv-form .lux-btn--small,
+body .sv-actions .lux-btn--small,
+body .sv-head .lux-btn--small,
+body .pf-card .lux-btn--small {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lux-tap);
+}
+
+/* Согласия на странице человека: строка = документ, состояние и действие.
+   Блок не прячется в модалку: доступ к своим согласиям и их отзыв — требование
+   ст. 21 152-ФЗ, а не второстепенная настройка. */
+body .sv-consent {
+  display: flex;
+  align-items: center;
+  gap: var(--lux-s1) var(--lux-s2);
+  flex-wrap: wrap;
+}
+
+body .sv-consent b {
+  flex: 1 1 14rem;
+  font-weight: 600;
+}
+
+body .sv-consent .lux-btn {
+  margin-left: auto;
+  min-height: var(--lux-tap);
+}
+
+/* ---------- Состояния пилюлями (блок «Живой человек») ---------- */
+/* Строка = название, пилюля-состояние и подсказка под ними. Включено —
+   акцентом и знаком, выключено — тихо: состояние видно сразу, давления нет
+   (слово владельца 13.11.2026). Тот же язык, что у вкладок вида. */
+body .sv-list li.sv-state {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px var(--lux-s2);
+  padding-top: var(--lux-s1);
+  padding-bottom: var(--lux-s1);
+}
+
+body .sv-list li.sv-state b {
+  font-weight: 600;
+}
+
+body .sv-list li.sv-state .sv-state-hint {
+  grid-column: 1 / -1;
+  line-height: 1.5;
+}
+
+body .sv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* Включённое состояние читается тихо: акцент — только в знаке, фон спокойный.
+   Яркий лайм остаётся на главных кнопках, а не на каждой подписи статуса. */
+body .sv-pill.is-on {
+  background: var(--lux-card);
+  border-color: var(--lux-hairline);
+  color: var(--lux-meta);
+  font-weight: 600;
+}
+
+body .sv-pill.is-on .sv-ic {
+  color: var(--lux-accent-text);
+}
+
+body .sv-pill.is-off {
+  color: var(--lux-meta);
+}
+
+body .sv-pill .sv-ic {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- 12. Очередь жалоб (модератор) ---------- */
+
+/* Ряд очереди: кадр, о котором сигнал, заметка и два решения в одну строку.
+   Кадр показываем, потому что решать «по id» нельзя. */
+body .sv-moderation .sv-list {
+  gap: var(--lux-s2);
+}
+
+body .sv-mod {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--lux-s1) var(--lux-s2);
+  align-items: start;
+  border-left: 2px solid var(--lux-hairline);
+  padding-left: var(--lux-s1);
+}
+
+body .sv-mod img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+  grid-row: span 2;
+}
+
+body .sv-mod-text {
+  min-width: 0;
+}
+
+body .sv-mod-actions {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lux-s1);
+}
+
+body .sv-mod-actions .lux-btn {
+  min-height: var(--lux-tap);
+}
+
+/* ---------- 14. Переход между страницами: без белого мигания ---------- */
+
+/* Родной переход между документами (Chrome, Edge, Safari 18+): короткое
+   перекрёстное затухание вместо занавеса. Движения нет намеренно — сдвиг и
+   зум на каждом переключении читались как экран загрузки (слово владельца
+   06.11.2026), а не как плавность. Там, где родного перехода нет, страница
+   меняется сразу: пустой кадр хуже отсутствия анимации. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: svet-leave 0.12s var(--lux-ease) both;
+}
+
+::view-transition-new(root) {
+  animation: svet-enter 0.12s var(--lux-ease) both;
+}
+
+@keyframes svet-leave {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes svet-enter {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+html {
+  scroll-behavior: smooth;
+  /* WCAG 2.2 §2.4.11: якорь и фокус не уходят под sticky-шапку/таббар. */
+  scroll-padding-top: 76px;
+}
+
+/* Новое после «Показать ещё» въезжает тем же `sv-reveal`, что и первые
+   карточки (см. §11): отдельного класса на вход кадра не нужно. */
+
+/* ---------- 15. Полезное поле: шапка и карточка ленты ---------- */
+
+/* На ленте воздух вокруг фотографии — это место, украденное у фотографии.
+   Рамка, скругление и внутренние отступы карточки уходят, шапка сжимается,
+   длинный текст заголовка остаётся только в закладке и в `<title>`. */
+body.sv-page-feed .lux-topbar {
+  min-height: 44px;
+  gap: var(--lux-s1);
+  padding-top: 4px;
+  padding-bottom: 8px;
+  margin-bottom: var(--lux-s2);
+  /* В Luxe-базе у шапки `margin: 0 -16px` — она выезжает наружу, чтобы лечь
+     вплотную к краям контейнера с его 16 px отступов. В тонком режиме у оболочки
+     отступов нет, и этот выезд превращается в горизонтальный скролл: замер 390 px
+     дал 406 px при ширине вьюпорта 390 (docs/26 §8). */
+  margin-left: 0;
+  margin-right: 0;
+}
+
+/* Ссылки в шапке — inline: высота к ним не применялась, и строка растягивалась
+   до 58px при тегах в 44. Inline-flex возвращает им ровно зону касания. */
+body.sv-page-feed .lux-topbar .lux-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  height: 44px;
+}
+
+body.sv-page-feed .sv-shell {
+  max-width: 620px;
+}
+
+body .sv-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--lux-s1);
+  flex-wrap: wrap;
+  margin: var(--lux-s1) 0 var(--lux-s2);
+  font-family: var(--lux-font-body);
+  font-size: 1.65rem;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+body .sv-title .sv-title-note,
+body p.sv-title-note {
+  font-family: var(--lux-font-mono);
+  font-size: var(--lux-t-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lux-meta);
+}
+
+/* Отдельная строка под заголовком: пометка не читается как часть `h1`,
+   но остаётся на том же визуальном расстоянии (письма, 17.11.2026). */
+body p.sv-title-note {
+  margin: calc(-1 * var(--lux-s2)) 0 var(--lux-s2);
+}
+
+body.sv-page-feed .sv-card {
+  padding: 0;
+  margin: 0 0 var(--lux-s2);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+body.sv-page-feed .sv-shot {
+  border-radius: 0;
+}
+
+body.sv-page-feed .sv-head {
+  padding: 0 var(--lux-s1);
+  margin-bottom: 6px;
+}
+
+body.sv-page-feed .sv-cap {
+  padding: 0 var(--lux-s1);
+  margin: 0 0 4px;
+}
+
+body.sv-page-feed .sv-actions {
+  padding: 0 var(--lux-s1);
+  margin-bottom: 4px;
+}
+
+/* Комментарии — последний блок карточки; обёртка у неё служебная, без своего
+   имени, поэтому берём прямой дочерний div после панели действий. */
+body.sv-page-feed .sv-card > .lux-mt-2 {
+  padding: 0 var(--lux-s1);
+}
+
+/* Телефон: кадр до краёв экрана, как в ленте, к которой все привыкли. */
+@media (max-width: 620px) {
+  body .sv-mosaic {
+    columns: 2;
+  }
+
+  body.sv-page-feed .sv-shell {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  body.sv-page-feed .sv-card {
+    margin-bottom: var(--lux-s1);
+  }
+
+  body.sv-page-feed .lux-topbar {
+    padding-left: var(--lux-s1);
+    padding-right: var(--lux-s1);
+  }
+
+  /* Шапка и строка автора обязаны остаться в одну строку. Замер до правки:
+     кнопки 80+116+122+74 px не влезли в 390, четвёртая уехала на вторую строку —
+     шапка 105 px, блок автора 96 px, и первый кадр начинался только с 249 px.
+     Полезное поле важнее второго ряда кнопок (решение владельца 2026-09-30). */
+  body.sv-page-feed .lux-topbar {
+    gap: 6px;
+  }
+
+  body.sv-page-feed .lux-topbar .lux-btn--small,
+  body.sv-page-feed .lux-topbar .lux-badge {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  body.sv-page-feed .sv-head {
+    gap: 8px;
+    padding: 2px var(--lux-s1) 6px;
+  }
+
+  body.sv-page-feed .sv-head .sv-ava {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+
+  body.sv-page-feed .sv-head .sv-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  /* Дублирующее имя без @ на узком экране уходит: ник уже ведёт в профиль,
+     а каждая строка здесь — отнятые у кадра 20 px. На профиле оно видно. */
+  body.sv-page-feed .sv-head .sv-meta {
+    display: none;
+  }
+
+  body.sv-page-feed .sv-title {
+    padding: 0 var(--lux-s1);
+    margin-top: 0;
+  }
+
+  /* Бывшая контрольная точка 480: карточку модератора не ломаем на узком экране. */
+  body .sv-mod {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body .sv-mod img,
+  body .sv-mod-actions {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+/* ---------- 16. Карточка уровня ленты: шапка, ряд действий, меню ---------- */
+
+/* Имя и подпись в две строки, ник усекается, а не растягивает шапку. */
+body .sv-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+body .sv-head .sv-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Знак живого кадра внутри ссылки на ник: стоит вплотную к имени и на один
+   пиксель выше, чтобы оптически совпасть с его строкой. */
+body .sv-name .sv-live-mark {
+  flex: none;
+  margin-left: 6px;
+  transform: translateY(-1px);
+}
+
+/* Кнопка из трёх точек: жалоба и ссылка живут в её меню, а не в шапке. */
+body .sv-menu-btn {
+  min-height: var(--lux-tap);
+  min-width: var(--lux-tap);
+  font: inherit;
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border: 0;
+  border-radius: var(--lux-r-pill);
+  background: transparent;
+  color: var(--lux-meta);
+}
+
+body .sv-menu-btn:hover,
+body .sv-menu-btn:focus-visible {
+  color: var(--lux-ink);
+}
+
+body .sv-menu {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+body .sv-menu .lux-btn {
+  width: 100%;
+}
+
+/* Сердце двойного тапа: вспышка поверх кадра, без движения — без вспышки
+   (глобальное правило reduced-motion в Luxe гасит анимацию целиком). */
+body .sv-shot .sv-burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 4.5rem;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+}
+
+body .sv-shot .sv-burst.is-show {
+  animation: sv-heart 0.7s var(--lux-ease) both;
+}
+
+@keyframes sv-heart {
+  0% { opacity: 0; transform: scale(0.4); }
+  25% { opacity: 1; transform: scale(1.15); }
+  55% { opacity: 1; transform: scale(0.95); }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* Подпись начинается с имени автора, как в лучших лентах. */
+body .sv-cap-name {
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lux-tap);
+}
+
+/* Время — последним в ряду действий, у правого края. */
+body .sv-actions .sv-meta {
+  margin-left: auto;
+}
+
+/* ---------- 17. Профиль уровня витрины: круглое лицо, цифры сверху ---------- */
+
+body .sv-id .sv-ava--big {
+  border-radius: 50%;
+}
+
+body .sv-counts div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 64px;
+}
+
+body .sv-counts dd {
+  /* В разметке термин идёт перед числом (так читает список программ
+     чтения), а на экране число остаётся сверху. */
+  order: -1;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ---------- 18. Полоса дня и значки (уровень эталона, фаза 1) ---------- */
+/* Прежние `.sv-today-*` и `.sv-search` сняты вместе с полем поиска из ленты:
+   поиск уехал на свою страницу, а полоса дня стала `.sv-day` с темой дня.
+   Мёртвый стиль в файле — это второй адрес правила о полосе. */
+
+body.sv-page-feed .sv-today {
+  padding: 0 var(--lux-s1);
+}
+
+/* Один показ вместо трёх: пока верх собирается, он невидим, но место под
+   него уже считается. Иначе появление полосы дня, историй и приглашения
+   клуба по очереди сдвигало то, что человек уже читает (CLS на Slow 4G). */
+#sv-stream.sv-booting > *:not(h1) {
+  visibility: hidden;
+}
+
+/* Значки таббара: картинка 22 px, подпись текстом остаётся. */
+body .lux-tabbar--fixed a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+body .lux-tabbar--fixed a svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+body .lux-tabbar--fixed a.is-active {
+  color: var(--lux-accent-text);
+}
+
+/* Таббар повторяет ширину колонки: на телефоне — до 12 px от края, на
+   широком экране — 620/660/760 вместе с оболочкой страницы. */
+body .lux-tabbar--fixed {
+  left: 0;
+  right: 0;
+  width: calc(100% - 24px);
+  max-width: var(--sv-shell-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Последний кадр и последняя карточка должны доезжать до таббара, а не
+   оставаться под ним: нижний отступ колонки больше высоты полосы. */
+body[data-tabbar] .sv-shell {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- 21. Таббар: центральная съёмка и точка «Тебе» ---------- */
+/* «+» отличается формой, а не цветом: акцент занят действием и состоянием,
+   здесь он говорит «нажми меня». Точка на вкладке — только про дело,
+   которое ждёт руки (app.js: SvetUI.inboxDot). */
+body .lux-tabbar--fixed a.sv-tab-create {
+  flex: 0 0 64px;
+  opacity: 1;
+}
+
+body .lux-tabbar--fixed a.sv-tab-create span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--lux-r-pill);
+  background: var(--lux-accent);
+  color: var(--lux-accent-ink);
+  transform: translateY(-8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s var(--lux-ease);
+}
+
+/* Оптическая середина: геометрический центр «+» читается высоко внутри круга. */
+body .lux-tabbar--fixed a.sv-tab-create span svg {
+  display: block;
+  transform: translateY(1px);
+}
+
+body .lux-tabbar--fixed a.sv-tab-create:hover span,
+body .lux-tabbar--fixed a.sv-tab-create:focus-visible span {
+  transform: translateY(-10px) scale(1.03);
+}
+
+body .lux-tabbar--fixed a.sv-tab-create:active span {
+  transform: translateY(-8px) scale(0.96);
+}
+
+body .sv-tab-dot {
+  position: absolute;
+  margin-top: -2px;
+  margin-right: 26px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--lux-r-pill);
+  background: var(--lux-accent);
+}
+
+body .lux-tabbar--fixed a {
+  position: relative;
+}
+
+/* Гость настроек: приглашение входа не встаёт в поток после ответа `/me`,
+   иначе оно двигает карточку «Мой код» на 260px (задача 9.123). Закреплённая
+   карточка не участвует в раскладке, поэтому сдвига нет ни у гостя, ни у
+   вошедшего, которому она не показывается вовсе. */
+body .sv-login-note--fixed {
+  position: fixed;
+  left: var(--lux-s2);
+  right: var(--lux-s2);
+  bottom: var(--lux-s2);
+  z-index: 40;
+  max-width: 520px;
+  margin: 0 auto;
+  max-height: 60vh;
+  overflow: auto;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------- 22. Нижний лист ---------- */
+/* Лист — это не модалка: он выезжает снизу, тянется большим и закрывается
+   свмахиванием по ручке. Тело скроллится само, форма ввода прижата вниз,
+   чтобы клавиатура не съедала кнопку «Отправить». */
+body .lux-sheet-box {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, 0.55);
+  animation: sv-sheet-cover 0.18s var(--lux-ease) both;
+}
+
+body .lux-sheet {
+  width: 100%;
+  max-width: 660px;
+  max-height: 82vh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--lux-bg);
+  border-top: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-lg) var(--lux-r-lg) 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: sv-sheet-rise 0.22s var(--lux-ease) both;
+}
+
+body .lux-sheet-grip {
+  align-self: center;
+  width: 64px;
+  /* Ручка листа — ещё и кнопка закрытия: 24px были целью меньше закона 44. */
+  height: var(--lux-tap);
+  border: none;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+body .lux-sheet-grip::before {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 4px;
+  margin: 10px auto 0;
+  border-radius: var(--lux-r-pill);
+  background: var(--lux-hairline);
+}
+
+body .lux-sheet-grip:focus-visible::before {
+  background: var(--lux-accent);
+}
+
+body .lux-sheet-body {
+  overflow-y: auto;
+  padding: 0 var(--lux-s2) var(--lux-s2);
+  -webkit-overflow-scrolling: touch;
+}
+
+@keyframes sv-sheet-cover {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sv-sheet-rise {
+  from { transform: translateY(24px); }
+  to { transform: translateY(0); }
+}
+
+/* ---------- 23. Шапка ленты ---------- */
+/* Первый экран начинается с людей, а не с объяснений: заголовок страницы
+   остаётся в разметке для программ чтения, но не занимает место глазу. */
+body .sv-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lux-tap);
+  font-family: var(--lux-font-display);
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  color: var(--lux-ink);
+  text-decoration: none;
+}
+
+/* Двери в «Тебе» — навигация, а не прозовая ссылка: строка касания целиком. */
+.sv-door-link {
+  display: block;
+  padding-block: 10px;
+}
+
+/* Закреплённые истории на профиле: круглые миниатюры в одной строке. */
+.sv-highlights-row {
+  display: flex;
+  gap: var(--lux-s2);
+  overflow-x: auto;
+  padding-block: var(--lux-s1);
+}
+.sv-highlight-item {
+  flex: 0 0 auto;
+  width: 84px;
+  color: inherit;
+  text-decoration: none;
+}
+.sv-highlight-item img {
+  display: block;
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: var(--lux-r-pill);
+  border: 2px solid var(--lux-accent);
+}
+.sv-highlight-cap {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.sv-highlight-wrap {
+  flex: 0 0 auto;
+  width: 84px;
+}
+.sv-highlight-off {
+  width: 100%;
+  margin-top: 6px;
+  padding-inline: 4px;
+  font-size: 0.75rem;
+}
+
+body .sv-icon-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--lux-tap);
+  height: var(--lux-tap);
+  border-radius: var(--lux-r-pill);
+  color: var(--lux-ink);
+  text-decoration: none;
+  transition: background-color 0.18s var(--lux-ease);
+}
+
+body .sv-icon-btn:hover,
+body .sv-icon-btn:focus-visible {
+  background: var(--lux-card);
+}
+
+body .sv-icon-dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--lux-r-pill);
+  background: var(--lux-accent);
+}
+
+/* ---------- 24. «Сегодня»: полоса дня и тема дня ---------- */
+body .sv-day {
+  display: flex;
+  gap: var(--lux-s2);
+  overflow-x: auto;
+  padding: var(--lux-s1) 0 var(--lux-s2);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+body .sv-day::-webkit-scrollbar {
+  display: none;
+}
+
+body .sv-day-item {
+  flex: 0 0 auto;
+  width: 62px;
+  text-decoration: none;
+  color: inherit;
+  text-align: center;
+}
+
+body .sv-day-ring {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto;
+  border-radius: var(--lux-r-pill);
+  background: linear-gradient(var(--lux-bg), var(--lux-bg)) padding-box,
+              var(--lux-hairline) border-box;
+  border: 2px solid transparent;
+}
+
+/* Свежий кадр — тихая метка; яркое кольцо зарезервировано за историей. */
+body .sv-day-item.is-fresh .sv-day-ring {
+  background: linear-gradient(var(--lux-bg), var(--lux-bg)) padding-box,
+              var(--lux-meta) border-box;
+}
+
+body .sv-day-item.has-story .sv-day-ring {
+  background: linear-gradient(var(--lux-bg), var(--lux-bg)) padding-box,
+              var(--lux-accent) border-box;
+  border-width: 3px;
+}
+
+body .sv-day-ring .sv-ava {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--lux-r-pill);
+  font-size: 0.9rem;
+}
+
+body .sv-day-name {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--lux-t-micro);
+  color: var(--lux-meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body .sv-day-prompt .sv-day-ring {
+  border-style: dashed;
+}
+
+/* ---------- 25. Пилюля новых кадров и конец ленты ---------- */
+body .sv-new-pill {
+  position: sticky;
+  top: var(--lux-s3);
+  z-index: 20;
+  display: block;
+  margin: 0 auto var(--lux-s1);
+  width: max-content;
+  min-height: var(--lux-tap);
+  padding: 8px var(--lux-s2);
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-pill);
+  background: var(--lux-glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--lux-accent-text);
+  font-size: var(--lux-t-small);
+  cursor: pointer;
+  transition: transform 0.18s var(--lux-ease);
+}
+
+body .sv-new-pill:hover {
+  transform: translateY(-1px);
+}
+
+body .sv-end {
+  text-align: center;
+  padding: var(--lux-s4) var(--lux-s2);
+  color: var(--lux-muted);
+  line-height: 1.65;
+}
+
+body .sv-end b {
+  display: block;
+  color: var(--lux-ink);
+  font-family: var(--lux-font-display);
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
+
+/* ---------- 26. Комментарии в листе ---------- */
+body .sv-sheet-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--lux-s1);
+  padding: var(--lux-s1) 0;
+  border-bottom: 1px solid var(--lux-hairline);
+  margin-bottom: var(--lux-s1);
+}
+
+body .sv-sheet-form {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: var(--lux-s1);
+  align-items: flex-end;
+  padding-top: var(--lux-s1);
+  background: var(--lux-bg);
+  border-top: 1px solid var(--lux-hairline);
+}
+
+body .sv-sheet-form textarea {
+  flex: 1;
+  min-height: var(--lux-tap);
+  resize: none;
+}
+
+body .sv-card .sv-peek {
+  color: var(--lux-meta);
+  font-size: var(--lux-t-small);
+  line-height: 1.6;
+}
+
+body .sv-card .sv-peek-btn {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--lux-accent-text);
+  font-size: var(--lux-t-small);
+  cursor: pointer;
+  text-align: left;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lux-tap);
+}
+
+/* ---------- 27. Отклик площадки: замечания и успех ---------- */
+/* До этой пары строк `say()` писал текст в голый div: человек видел серую
+   строку там, где только что поставил лайк, и не понимал, удалось ли ему
+   что-то. Цвет здесь — про состояние, а не про украшение (docs/30 §4). */
+body #sv-notice {
+  margin: var(--lux-s1) 0;
+}
+
+body #sv-notice:not(.is-hidden) {
+  padding: 10px var(--lux-s2);
+  border-radius: var(--lux-r-md);
+  border: 1px solid var(--lux-hairline);
+  background: var(--lux-card);
+  color: var(--lux-ink);
+  font-size: var(--lux-t-small);
+  line-height: 1.55;
+}
+
+body #sv-notice.is-ok {
+  border-color: var(--lux-accent);
+  color: var(--lux-accent-text);
+}
+
+body #sv-notice.is-bad {
+  border-color: var(--lux-danger);
+  color: var(--lux-danger-text);
+}
+
+/* ---------- 28. Экран успеха съёмки ---------- */
+body .sv-done {
+  text-align: center;
+  padding: var(--lux-s4) var(--lux-s2);
+  border: 1px dashed var(--lux-accent);
+  border-radius: var(--lux-r-lg);
+  color: var(--lux-muted);
+  line-height: 1.65;
+}
+
+body .sv-done b {
+  display: block;
+  font-family: var(--lux-font-display);
+  font-size: 1.3rem;
+  color: var(--lux-accent-text);
+  margin-bottom: var(--lux-s1);
+}
+
+body .sv-done .lux-row {
+  justify-content: center;
+}
+
+/* ---------- 29. Смаха вправо: подпись на автора ----------
+   Подсказка выезжает из-под пальца: жест видно до того, как он сработал.
+   Прогресс рисует один номер (`--sv-swipe`), который ставит скрипт, —
+   поэтому порог живёт в одном месте и в CSS, и в JS. */
+body .sv-shot {
+  position: relative;
+  /* Двойной тап остаётся лайком, но жест двумя пальцами приближает кадр. */
+  touch-action: pan-y pinch-zoom;
+}
+
+body .sv-swipe {
+  position: absolute;
+  left: var(--lux-s2);
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px var(--lux-s2);
+  border-radius: var(--lux-r-pill);
+  background: var(--lux-accent);
+  color: var(--lux-accent-ink);
+  font-size: var(--lux-t-small);
+  font-weight: 700;
+  pointer-events: none;
+  opacity: var(--sv-swipe, 0);
+  transform: translateY(-50%) translateX(calc((var(--sv-swipe, 0) - 1) * 90px));
+}
+
+/* ---------- 30. Строки «Тебе» и карточки поиска ---------- */
+body .sv-row-main {
+  display: block;
+  color: var(--lux-ink);
+  line-height: 1.5;
+}
+
+body .sv-row-go {
+  margin-left: var(--lux-s1);
+  color: var(--lux-accent-text);
+  font-size: var(--lux-t-small);
+  white-space: nowrap;
+}
+
+body .sv-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--lux-s1);
+}
+
+body .sv-person {
+  display: flex;
+  align-items: center;
+  gap: var(--lux-s2);
+  padding: var(--lux-s1) 0;
+  border-bottom: 1px solid var(--lux-hairline);
+  text-decoration: none;
+  color: inherit;
+  min-height: var(--lux-tap);
+}
+
+body .sv-person-body {
+  display: grid;
+  gap: 2px;
+}
+
+body .sv-ava--small {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  font-size: 1rem;
+}
+
+body .sv-chip {
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-pill);
+  background: none;
+  color: var(--lux-accent-text);
+  font-size: var(--lux-t-small);
+  padding: 4px 12px;
+  min-height: var(--lux-tap);
+  cursor: pointer;
+}
+
+body .sv-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lux-s1);
+  margin: 0 0 var(--lux-s2);
+}
+
+body .sv-frames-list,
+body .sv-people-list {
+  display: grid;
+  gap: var(--lux-s1);
+  margin-bottom: var(--lux-s3);
+}
+
+body .sv-frames-list {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+body .sv-frame-hit {
+  display: block;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: var(--lux-r-md);
+}
+
+body .sv-frame-hit img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- 31. Юридические документы ---------- */
+/* Политика, согласия, соглашение, оферта — плоский текст документа, без
+   карточек-секций «Правил». Раньше каждый жил в css/style.css со своими
+   токенами и инлайн-стилями (вторая система): акцентные h2 и лаймовые
+   точки-маркеры списков. Теперь один набор правил на все документы. */
+
+body .sv-doc {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-bottom: var(--lux-s4);
+}
+
+body .sv-doc h2 {
+  margin: var(--lux-s3) 0 var(--lux-s1);
+  font-size: var(--lux-t-h3);
+  line-height: 1.25;
+}
+
+body .sv-doc p {
+  margin: 0 0 var(--lux-s2);
+  line-height: 1.7;
+  color: var(--lux-muted);
+}
+
+body .sv-doc ul {
+  margin: 0 0 var(--lux-s2);
+  padding-left: var(--lux-s2);
+  line-height: 1.7;
+  color: var(--lux-muted);
+}
+
+body .sv-doc li {
+  margin: 0 0 var(--lux-s1);
+}
+
+body .sv-doc strong {
+  color: var(--lux-ink);
+}
+
+body .sv-doc a:not(.lux-btn) {
+  color: var(--lux-accent-text);
+}
+
+/* Плейсхолдеры черновика ([ФИО], [ИНН]) — состояние документа: их ещё надо
+   заполнить. Моноширинный набор и цвет состояния, а не рамка-украшение. */
+body .sv-doc code,
+body .sv-doc .ph {
+  font-family: var(--lux-font-mono);
+  font-size: var(--lux-t-small);
+  color: var(--lux-accent-text);
+  background: var(--lux-card);
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-md);
+  padding: 2px var(--lux-s1);
+}
+
+/* ---------- 32. Страница 404 ---------- */
+
+body .e404 {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--lux-s2);
+}
+
+body .e404 .code {
+  font-family: var(--lux-font-display);
+  font-size: clamp(4rem, 15vw, 7rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+body .e404 p {
+  color: var(--lux-muted);
+  line-height: 1.7;
+  max-width: 44ch;
+  margin: 0;
+}
+
+/* ---------- 33. Витрина агентств ---------- */
+/* Карточки строит js/agents.js (pf-card/pf-card-body/pf-stats); витрина
+   слепая — ни имён моделей, ни их идентификаторов. */
+
+body .pf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--lux-s2);
+  margin: var(--lux-s3) 0;
+}
+
+body .pf-card {
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-lg);
+  overflow: hidden;
+  background: var(--lux-card);
+}
+
+body .pf-card-body {
+  padding: var(--lux-s2);
+}
+
+body .pf-card-body h3 {
+  margin: 0 0 var(--lux-s1);
+  font-size: var(--lux-t-h3);
+}
+
+body .pf-card-body p {
+  margin: 0 0 var(--lux-s1);
+  color: var(--lux-meta);
+}
+
+body .pf-stats {
+  display: flex;
+  gap: var(--lux-s2);
+  margin: 0 0 var(--lux-s2);
+  font-size: var(--lux-t-small);
+  flex-wrap: wrap;
+}
+
+/* ---------- 34. UI-kit: витрина дизайн-системы ---------- */
+
+body .kit-sec {
+  margin: var(--lux-s4) 0;
+}
+
+body .kit-sec > h2 {
+  font-size: var(--lux-t-h3);
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--lux-s1);
+}
+
+body .kit-sec > p {
+  color: var(--lux-muted);
+  margin: 0 0 var(--lux-s2);
+  line-height: 1.65;
+}
+
+body .kit-demo {
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-lg);
+  padding: 20px;
+  display: flex;
+  gap: var(--lux-s2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ---------- Карусель публикации ---------- */
+body .sv-shot--carousel {
+  position: relative;
+}
+
+body .sv-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+body .sv-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+body .sv-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+
+body .sv-slide img,
+body .sv-slide video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #000;
+}
+
+body .sv-slide img {
+  cursor: default;
+}
+
+body .sv-shot .sv-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #000;
+}
+
+body .sv-video-mark {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: var(--lux-r-pill);
+  background: rgba(17, 17, 16, 0.72);
+  color: #fff;
+  font-size: var(--lux-t-micro);
+  font-family: var(--lux-font-mono);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  pointer-events: none;
+}
+
+body .sv-cell-link {
+  position: relative;
+  display: block;
+}
+
+body .sv-carousel-pager {
+  position: absolute;
+  top: var(--lux-s1);
+  right: var(--lux-s1);
+  padding: 4px 10px;
+  border-radius: var(--lux-r-pill);
+  background: rgba(17, 17, 16, 0.55);
+  color: #fff;
+  font-size: var(--lux-t-small);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+body .sv-carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--lux-tap);
+  height: var(--lux-tap);
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  /* Подложка стрелки белая в обеих темах: тёмное чернило, иначе в тёмной
+     теме белый знак ложится на белую же подложку. */
+  color: var(--lux-accent-ink);
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+}
+
+body .sv-carousel-prev { left: var(--lux-s1); }
+body .sv-carousel-next { right: var(--lux-s1); }
+
+body .sv-carousel-btn[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* ---------- Пачка при съёмке ---------- */
+body .sv-draft-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  margin-bottom: var(--lux-s2);
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-md);
+  background: var(--lux-card);
+  color: var(--lux-meta);
+  font-size: var(--lux-t-small);
+}
+
+body .sv-pick-list {
+  display: grid;
+  gap: var(--lux-s1);
+  margin: var(--lux-s2) 0;
+}
+
+body .sv-pick-item {
+  margin: 0;
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-md);
+  overflow: hidden;
+  background: var(--lux-card);
+  position: relative;
+}
+
+body .sv-pick-item img,
+body .sv-pick-item video {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  background: #000;
+}
+
+body .sv-video-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: var(--lux-t-micro);
+}
+
+body .sv-video-pick {
+  position: relative;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 12px 12px;
+  background: linear-gradient(135deg, #1a1a18, #2a2824);
+  color: #f5f2eb;
+}
+
+body .sv-video-pick .sv-meta {
+  color: rgba(245, 242, 235, 0.8);
+  text-align: center;
+  word-break: break-word;
+}
+
+body .sv-pick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lux-s1);
+  padding: var(--lux-s1);
+  flex-wrap: wrap;
+}
+
+body .sv-pick-tools {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* ---------- Папки в мозаике ---------- */
+body .sv-albums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: var(--lux-s2) 0;
+}
+
+body .sv-album-chip {
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-pill);
+  padding: 6px 12px;
+  background: var(--lux-card);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-height: var(--lux-tap);
+}
+
+body .sv-album-chip.is-active {
+  background: var(--lux-accent);
+  border-color: var(--lux-accent);
+  color: var(--lux-accent-ink);
+}
+
+body .sv-mosaic-cell .sv-album-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 44px;
+  font-size: 12px;
+}
+
+/* «Папка» в мозаике — накладка на кадр (внизу слева, под подписью папки).
+   В панели действий кнопка живёт в потоке: абсолют здесь вырывал её из ряда
+   и клал поверх «Править» (живой замер 390/1440). */
+body .sv-mosaic-cell .sv-album-move {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  right: auto;
+}
+
+body .sv-mosaic-cell .sv-cell-actions .sv-album-move {
+  position: static;
+  left: auto;
+  bottom: auto;
+  right: auto;
+}
+
+/* Отступы служебных блоков: иначе блок прилипает к следующему. */
+body #sv-club-note {
+  margin-bottom: var(--lux-s3);
+}
+
+body .sv-mode-row {
+  margin-bottom: var(--lux-s3);
+}
+
+/* Приватный вход по коду: метку заменяет сценарий в login.js, здесь скрыт только
+   выбор роли. Роль по-прежнему отправляется формой, код и шесть согласий
+   остаются обязательными (docs/12 §9 №113, спек two-entry-registers). */
+[data-entry="model"] #sv-field-role{display:none}
+
+/* «Тебе»: непрочитанное событие заметно, но без давления. */
+body .sv-list li.is-unread .sv-row-main {
+  font-weight: 600;
+}
+
+/* Сохранённое: подборки закладок — личное, только владельцу. */
+body .sv-saved-controls {
+  margin: var(--lux-s2) 0;
+}
+
+body .sv-saved-collections,
+body .sv-saved-actions {
+  flex-wrap: wrap;
+  gap: var(--lux-s1);
+  align-items: center;
+}
+
+body .sv-saved-cell .sv-cell-link {
+  display: block;
+}
+
+body .sv-saved-cell .sv-cell-action {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.2s var(--lux-ease);
+}
+
+body .sv-saved-cell:hover .sv-cell-action,
+body .sv-saved-cell:focus-within .sv-cell-action {
+  opacity: 1;
+}
+
+/* Движение по выбору человека, а не по нашему желанию. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  body .sv-shot:hover img,
+  body .sv-shot:focus-within img {
+    transform: none;
+  }
+
+  body .lux-sheet-box,
+  body .lux-sheet {
+    animation: none;
+  }
+
+  body .lux-tabbar--fixed a.sv-tab-create:hover span,
+  body .lux-tabbar--fixed a.sv-tab-create:focus-visible span,
+  body .sv-new-pill:hover {
+    transform: none;
+  }
+}
+
+/* ---------- 41. UI-kit: правки демо-экрана ---------- */
+/* Демо-экраны показывают элементы вживую. Их локальные правки — классами:
+   инлайн-стиль здесь был вторым адресом правила. */
+body .kit-block {
+  display: block;
+}
+
+body .kit-scroll {
+  display: block;
+  overflow-x: auto;
+}
+
+body .kit-input {
+  width: 100%;
+  max-width: 320px;
+}
+
+body .kit-num {
+  font-size: 1.4rem;
+}
+
+/* ---------- 42. Истории: полоса сутки, просмотр, публикация ---------- */
+/* История — живое фото со сроком. Полоса горизонтальная, как и у кадров дня;
+   зона касания 44 pt держится и на аватаре, и на кнопке «+». */
+.sv-stories {
+  margin: 0 0 20px;
+}
+
+.sv-rewind-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.sv-rewind-item {
+  margin: 0;
+}
+
+.sv-rewind-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--lux-r-md);
+  background: var(--lux-card);
+}
+
+/* Знак «снято на реальной съёмке» — отдельный от пометки «живой человек»:
+   у того свой класс и своё правило, здесь только картинка-local. */
+/* Знак правила формата стоит в потоке шапки слева от кнопки подписки:
+   он не перекрывает действие и не зависит от ширины ника. */
+body .sv-card {
+  position: relative;
+}
+
+.sv-live-shot {
+  align-self: center;
+  flex: none;
+  height: 16px;
+  width: auto;
+  margin-right: var(--lux-s1);
+  opacity: 0.85;
+}
+
+/* ник занимает 44px ради касания, поэтому видимый текст поднимает имя,
+   а подпись под ним придвигается вплотную — без пустого промежутка. */
+body .sv-who > .sv-meta {
+  margin-top: -10px;
+}
+
+/* Лаймовый знак на светлом фоне почти нечитаем: затемняем его ровно настолько,
+   чтобы подпись «ЖИВОЙ КАДР» сохраняла контраст и смысл. */
+[data-theme="light"] .sv-live-shot {
+  filter: brightness(0.48) saturate(1.1);
+}
+
+.sv-share-note {
+  margin-bottom: var(--lux-s2);
+}
+
+body .sv-share-option {
+  width: 100%;
+  justify-content: flex-start;
+  gap: var(--lux-s1);
+  min-height: var(--lux-tap);
+}
+
+body .sv-share-option .sv-ic {
+  color: var(--lux-accent-text);
+}
+
+.sv-story-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+
+.sv-story-prompt {
+  min-height: var(--lux-tap);
+  padding: 6px 14px;
+  border-radius: var(--lux-r-pill);
+  border: 1px solid var(--lux-hairline);
+  background: transparent;
+  color: var(--lux-muted);
+  font: inherit;
+  font-size: var(--lux-t-small);
+  cursor: pointer;
+}
+
+.sv-story-prompt.is-active {
+  border-color: var(--lux-accent);
+  color: var(--lux-ink);
+}
+
+.sv-stories-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 0 10px;
+  scrollbar-width: thin;
+}
+
+/* Затухание правого края — только когда прокручивать есть куда:
+   класс ставит замер (`SvetUI.fadeScroll` в app.js), а не разметка. */
+body [data-fade-scroll].is-scrollable {
+  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, #000 88%, transparent);
+}
+
+.sv-story-ava {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sv-story-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2px solid var(--lux-hairline);
+}
+
+.sv-story-ring.is-fresh {
+  border-color: var(--lux-accent);
+}
+
+.sv-story-ava .sv-ava {
+  width: 46px;
+  height: 46px;
+}
+
+.sv-story-name {
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--lux-t-micro);
+  color: var(--lux-muted);
+}
+
+.sv-stories-add {
+  flex: 0 0 auto;
+  display: block;
+  margin: var(--lux-s1) 0 0 auto;
+  width: 54px;
+  height: 54px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1px dashed var(--lux-hairline);
+  background: transparent;
+  color: var(--lux-accent-text);
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+.sv-story-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.82);
+  padding: 16px;
+}
+
+.sv-story-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: min(92vw, 560px);
+  /* Подложка оверлея тёмная в обеих темах: цвет текста обязан быть светлым
+     всегда, а не наследовать --lux-ink (в светлой теме он почти чёрный). */
+  color: var(--lux-media-ink);
+}
+
+.sv-story-img {
+  display: block;
+  max-width: 100%;
+  max-height: 68vh;
+  border-radius: var(--lux-r-md);
+  object-fit: contain;
+}
+
+.sv-story-caption {
+  margin: 0;
+  text-align: center;
+}
+
+.sv-story-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.sv-story-controls .lux-btn {
+  min-height: var(--lux-tap);
+}
+
+.sv-story-back {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lux-card);
+  color: var(--lux-media-ink);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+/* Фокус и якоря на страницах ядра не прячутся под верхней панелью (2.4.11). */
+body [id]:focus-visible,
+body [id]:target,
+body main section[id] {
+  scroll-margin-top: 76px;
+}
+
+.sv-code-image svg { width: 180px; height: 180px; }
+@media print {
+  body > * { visibility: hidden; }
+  #sv-my-code, #sv-my-code * { visibility: visible; }
+  #sv-my-code { position: absolute; top: 0; left: 0; }
+  #sv-my-code-print { display: none; }
+}
+
+/* ---------- Ветка и вкладка обсуждений (задача 6) ---------- */
+
+/* Вид ленты: «Кадры | Обсуждения» — сегмент одной страницы, а не пункт
+   таббара. Съёмка вернулась в центр таббара: плавающая кнопка стояла ровно
+   на его центре и закрывала вкладку обсуждений целиком (живая проба
+   09.12.2026). Цели касания — `--lux-tap`, как у всех действий. */
+.sv-view-switch {
+  display: flex;
+  gap: var(--lux-s1, 4px);
+  margin: var(--lux-s2) 0;
+  padding: 4px;
+  border: 1px solid var(--lux-line, rgba(127, 127, 127, 0.35));
+  border-radius: var(--lux-r-pill);
+}
+.sv-view-switch a:not(.lux-btn) {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: var(--lux-tap);
+  border-radius: var(--lux-r-pill);
+  color: inherit;
+  text-decoration: none;
+}
+.sv-view-switch a[aria-current="page"] {
+  background: var(--lux-accent);
+  color: var(--lux-accent-ink);
+  font-weight: 600;
+}
+.sv-view-switch a:focus-visible {
+  outline: 3px solid var(--lux-accent-text);
+  outline-offset: -3px;
+}
+
+.sv-title {
+  margin: var(--lux-s2) 0;
+  font-family: var(--lux-font-body);
+  font-size: 1.5rem;
+}
+
+.sv-discussions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Карточка разговора — одна строка: превью 56×56 и подпись со счётчиком.
+   На 390 px текст урезается многоточием, а не уезжает за край экрана. */
+.sv-discussion-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px;
+  border-radius: var(--lux-r-md);
+  background: var(--lux-card);
+  color: var(--lux-ink);
+  text-decoration: none;
+}
+
+.sv-discussion-card img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: var(--lux-r-md);
+}
+
+.sv-discussion-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sv-discussion-card:focus-visible {
+  outline: 2px solid var(--lux-accent-text);
+  outline-offset: 2px;
+}
+
+/* Ответ на ответ поднимается на второй уровень, но не превращает лист в
+   лесенку: вторая ступень — половинный отступ, дальше ветки нет. */
+.sv-comment--deep { margin-left: 1rem; }
+
+body .sv-reply {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lux-accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+body .sv-reply:focus-visible {
+  outline: 2px solid var(--lux-accent-text);
+  outline-offset: 2px;
+}
+
+/* Очередь «на проверке» — строка со счётом, а не спрятанный список: автор
+   кадра видит, сколько реплик ждут его решения. */
+body .sv-pending {
+  /* При долгом листе очередь остаётся в поле зрения: кнопки одобрения
+     не должны уезжать за экран после догрузки старых ответов (задача 9.96). */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-md);
+  background: var(--lux-glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--lux-accent-text);
+  font-size: var(--lux-t-small);
+}
+
+body .sv-pinned {
+  color: var(--lux-accent-text);
+  font-size: var(--lux-t-micro);
+  white-space: nowrap;
+}
+
+body .sv-more-replies-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+
+body .sv-quote,
+body .sv-quote-hidden {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--lux-meta);
+  font-size: var(--lux-t-small);
+}
+
+/* ---------- 43. Три экрана: меньше слов, кадр крупнее (09.12.2026) ---------- */
+/* Живая проба: два сегментных ряда ленты, темы историй раньше самих историй
+   и пустая карточка профиля съедали первый кадр. Сегменты остаются высотой
+   касания 44 px, но без лишнего воздуха вокруг; истории идут первым
+   визуальным рядом, темы — одной лентой под ними; публикация — кружок
+   в потоке слева, как первый элемент своей полосы. */
+body.sv-page-feed .sv-view-switch {
+  margin: 6px var(--lux-s1) 0;
+  padding: 3px;
+}
+body.sv-page-feed .sv-view-switch a:not(.lux-btn) {
+  min-height: 44px;
+  font-size: 0.92rem;
+}
+body.sv-page-feed .sv-today {
+  margin-bottom: 4px;
+}
+body.sv-page-feed .sv-today h2 {
+  margin: 0 0 4px;
+}
+body.sv-page-feed #sv-today-note {
+  margin: 2px 0 0;
+  font-size: var(--lux-t-micro);
+}
+body.sv-page-feed .sv-stories {
+  margin-bottom: 12px;
+  padding: 0 var(--lux-s1);
+}
+body.sv-page-feed .sv-stories h2 {
+  margin: 0 0 2px;
+}
+.sv-stories-strip {
+  gap: 14px;
+  padding: 6px 2px 4px;
+}
+.sv-story-ring {
+  width: 62px;
+  height: 62px;
+  border-width: 2.5px;
+}
+.sv-story-ava {
+  width: 72px;
+}
+.sv-story-ava .sv-ava {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+}
+.sv-story-name {
+  max-width: 72px;
+}
+.sv-stories-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 0 10px;
+  vertical-align: middle;
+}
+.sv-story-prompts {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.sv-story-prompts::-webkit-scrollbar {
+  display: none;
+}
+.sv-story-prompt {
+  flex: 0 0 auto;
+}
+body.sv-page-feed #sv-install-note,
+body.sv-page-feed #sv-club-note,
+body.sv-page-feed #sv-queue-note {
+  margin-top: 10px;
+  padding: 14px 16px;
+}
+/* Профиль: шапка и доверие без пустого места; цифры подписаны словами
+   (значок и термин одной микрострокой под числом). */
+body .sv-profile-head {
+  position: relative;
+  isolation: isolate;
+  padding: 16px 18px;
+  transition: --sv-amb-h 0.6s var(--lux-ease), --sv-amb-s 0.6s var(--lux-ease),
+    --sv-amb-a 0.6s var(--lux-ease);
+}
+
+/* Свет кадра за карточкой профиля: тон ставит `Svet.tintFrom` по копии
+   кадра, которой человек уже видит; без сэмпла альфа ноль — как раньше. */
+body .sv-profile-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(560px 280px at 8% -20%,
+      hsl(var(--sv-amb-h, 80) var(--sv-amb-s, 50%) 55% / calc(0.20 * var(--sv-amb-a, 0))),
+      transparent 70%),
+    radial-gradient(520px 260px at 95% -10%,
+      hsl(var(--sv-amb-h, 80) var(--sv-amb-s, 50%) 55% / calc(0.12 * var(--sv-amb-a, 0))),
+      transparent 70%);
+}
+body .sv-profile-head .sv-counts {
+  gap: var(--lux-s2);
+  margin: 12px 0 4px;
+  justify-content: space-between;
+}
+body .sv-profile-head .sv-counts div {
+  min-width: 58px;
+}
+body .sv-count-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+body .sv-profile-head .sv-ava--big {
+  width: 64px;
+  height: 64px;
+  font-size: 1.6rem;
+}
+body .sv-trust-card .sv-state-hint {
+  font-size: var(--lux-t-micro);
+}
+body .sv-trust-card {
+  padding: 12px 16px;
+}
+body .sv-trust-card h2 {
+  font-size: 0.95rem;
+  margin: 0 0 4px;
+}
+body .sv-trust-card .sv-list li.sv-state {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+body .sv-highlights-card {
+  padding: 12px 16px;
+}
+body .sv-highlights-card h2 {
+  font-size: 0.95rem;
+  margin: 0 0 8px;
+}
+body .sv-viewtabs {
+  margin-top: 14px;
+  margin-bottom: 2px;
+}
+body.sv-page-wide .sv-grid {
+  gap: 3px;
+  margin-top: 10px;
+}

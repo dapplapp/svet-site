@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<!-- Живая лента «Света»: кадры авторов, лайки, комментарии, подписки.
+     Данные идут с сервера (server/app.py); без сервера страница честно показывает
+     демо-плейсхолдеры. Фото только живые, без ИИ. Внутри нет ни инлайн-стилей,
+     ни инлайн-скриптов: страница отдаётся со строгой политикой безопасности.
+     Съёмка живёт отдельной страницей `compose.html`: лента — для чтения, а не
+     для формы. Никаких объяснений на первом экране — только люди и кадры. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Кадры — Свет</title>
+  <meta name="description" content="Лента живых кадров: фото живых людей, дуэты, кастинги. Только живые люди, без ИИ-картинок.">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Свет — лента живых кадров">
+  <meta property="og:description" content="Открытая витрина: кадры с реальных съёмок, без ИИ-картинок. Внутри — закрытый клуб по приглашениям.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:image" content="{{SITE}}/img/icon-512.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta name="theme-color" content="#111110">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js" id="sv-theme"></script>
+</head>
+<body class="sv-page-feed" data-tabbar>
+  <a class="sv-skip" href="#sv-main">К основному содержанию</a>
+
+  <div class="container sv-shell">
+    <header class="lux-topbar sv-top">
+      <a class="sv-brand" href="stream.html">Свет</a>
+      <span class="sv-grow"></span>
+      <a class="sv-icon-btn" href="search.html" aria-label="Поиск">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L20 20"/></svg>
+      </a>
+      <a class="sv-icon-btn" href="inbox.html" aria-label="Тебе">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></svg>
+        <span class="sv-icon-dot is-hidden" id="sv-inbox-dot" aria-hidden="true"></span>
+      </a>
+      <span class="lux-badge lux-visually-hidden" id="sv-mode">проверяю связь</span>
+      <a class="lux-btn lux-btn--small" id="sv-who" href="login.html">Войти</a>
+    </header>
+
+    <main id="sv-main">
+      <!-- Вид ленты: кадры или обсуждения. Сегмент виден только при
+           включённых комментариях (`syncCommentsTab` в app.js), как раньше
+           была видна вкладка таббара; на бою без комментариев его нет. -->
+      <nav class="sv-view-switch is-hidden" id="sv-view-switch" aria-label="Вид ленты">
+        <a href="stream.html" id="sv-view-frames">Кадры</a>
+        <a href="stream.html?view=обсуждения" id="sv-view-discussions">Обсуждения</a>
+      </nav>
+      <!-- Чьи кадры: свои подписки или общее. Виден только вошедшему
+           (`syncFeedMode` в stream.js): гость и так видит общее. -->
+      <nav class="sv-view-switch is-hidden" id="sv-feed-mode" aria-label="Чьи кадры в ленте">
+        <a href="stream.html" id="sv-mode-own">Свои</a>
+        <a href="stream.html?mode=общее" id="sv-mode-all">Общее</a>
+      </nav>
+      <!-- Заголовок остаётся для программ чтения: глазу он не нужен, вкладка
+           уже называет раздел. Один h1 на страницу — это держит test_front. -->
+      <!-- Вся лента живёт в одном контейнере: вкладка «Обсуждения» меняет
+           его содержимое целиком, а не прячет по частям. -->
+      <!-- `sv-booting` прячет ещё не собранное содержимое от первого взгляда:
+           «Сегодня», истории и приглашение клуба занимают место от сервера,
+           и показ по частям сдвигал уже нарисованное (CLS 0.77 на Slow 4G).
+           Скрипт снимает класс один раз, когда верх готов. -->
+      <div id="sv-stream" class="sv-booting">
+      <h1 class="lux-visually-hidden">Кадры</h1>
+
+      <section class="sv-today" aria-labelledby="sv-today-title">
+        <h2 id="sv-today-title" class="sv-quiet">Сегодня</h2>
+        <div class="sv-day" id="sv-today-list"></div>
+        <p class="sv-quiet is-hidden" id="sv-today-note">Пока тихо.</p>
+      </section>
+
+      <section class="sv-stories" id="sv-stories" aria-labelledby="sv-stories-title" hidden>
+        <h2 id="sv-stories-title" class="sv-quiet">Истории</h2>
+        <div class="sv-stories-strip" id="sv-stories-list" data-fade-scroll></div>
+        <p class="sv-quiet is-hidden" id="sv-stories-note"></p>
+        <p class="sv-quiet is-hidden" id="sv-stories-guest">Войди, чтобы выложить историю: смотреть могут все, а публиковать — только свои.</p>
+        <label class="lux-switch" for="sv-story-circle" title="Историю увидят участники твоего круга">
+          <input type="checkbox" id="sv-story-circle">
+          <span class="track" aria-hidden="true"></span>
+          <span>Только своим</span>
+        </label>
+        <button class="sv-stories-add" id="sv-stories-add" type="button"
+                aria-label="Опубликовать историю">+</button>
+        <input class="is-hidden" id="sv-story-file" type="file" aria-label="Файл живой фотографии для истории" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif">
+        <p class="sv-quiet" id="sv-story-prompt-title">Тема дня — выбери, если хочешь</p>
+        <div class="sv-story-prompts" id="sv-story-prompts"></div>
+      </section>
+
+      <div class="is-hidden" id="sv-demo-note" role="status">
+        <div class="lux-alert">
+          <b>Сервер не запущен — показаны демо-плейсхолдеры.</b>
+          <p class="sv-quiet">Живая лента появляется так:
+            <code>python3 server/app.py --dev --seed</code> — и затем
+            <code>http://localhost:8080</code>.</p>
+        </div>
+      </div>
+
+      <div class="is-hidden" id="sv-notice" role="alert" aria-live="assertive"></div>
+
+      <div class="lux-empty is-hidden" id="sv-club-note">
+        <b>Это закрытый клуб</b>
+        <p>Смотреть — всем. Выкладывать и писать — своим.</p>
+        <p><a class="lux-btn lux-btn--primary" href="login.html">Войти или зарегистрироваться</a></p>
+      </div>
+
+      <div class="lux-card lux-mt-3 is-hidden" id="sv-queue-note">
+        <h2 id="sv-queue-title">Хочешь в клуб?</h2>
+        <p class="sv-quiet" id="sv-queue-text">Код даёт человек внутри — или очередь без имён и контактов.</p>
+        <div class="lux-row lux-mt-2">
+          <button class="lux-btn lux-btn--primary" id="sv-queue-join" type="button">Встать в очередь</button>
+          <button class="lux-btn is-hidden" id="sv-queue-leave" type="button">Выйти из очереди</button>
+        </div>
+      </div>
+
+      <div class="lux-alert is-hidden" id="sv-shadow-note" aria-live="polite">
+        <b id="sv-shadow-title">Ты ещё не внутри клуба</b>
+        <p id="sv-shadow-text"></p>
+      </div>
+
+      <div class="lux-card lux-mt-3 is-hidden" id="sv-install-note">
+        <h2>Сеть под рукой</h2>
+        <p class="sv-quiet">На телефоне без магазина. Без связи — только то, что уже сохранено на устройстве.</p>
+        <p><a class="lux-btn lux-btn--primary" href="compose.html">Снять живой кадр</a></p>
+      </div>
+
+      <section class="lux-card sv-moderation is-hidden" id="sv-moderation"
+               aria-labelledby="sv-moderation-title">
+        <h2 id="sv-moderation-title">Очередь жалоб</h2>
+        <p class="sv-quiet">Открытые сигналы от людей. Снять кадр можно только по
+          жалобе: файл после снятия лежит в карантине 30 дней, и автор успевает
+          возразить. Тот, кто пожаловался, здесь не назван — разбор жалобы не должен
+          становиться сведением счётов.</p>
+        <div class="sv-list" id="sv-moderation-list" aria-live="polite"></div>
+        <h3 class="sv-quiet lux-mt-2">Разобранные жалобы</h3>
+        <p class="sv-quiet">След решения живёт на самой жалобе: кто закрыл, когда
+          и почему. Жалобщик по-прежнему не назван.</p>
+        <div class="sv-list" id="sv-moderation-closed" aria-live="polite"></div>
+      </section>
+
+      <button class="sv-new-pill is-hidden" id="sv-new-pill" type="button">
+        Новые кадры — показать
+      </button>
+
+      <div id="sv-feed" aria-busy="true">
+        <!-- Скелетоны повторяют карточку ленты (квадрат кадра и строки):
+             первая страница встаёт на это место без прыжка. -->
+        <div class="sv-skel-card" aria-hidden="true">
+          <div class="lux-skeleton sv-skel-media"></div>
+          <div class="lux-skeleton sv-skel-line"></div>
+          <div class="lux-skeleton sv-skel-line sv-skel-line--short"></div>
+        </div>
+        <div class="sv-skel-card" aria-hidden="true">
+          <div class="lux-skeleton sv-skel-media"></div>
+          <div class="lux-skeleton sv-skel-line"></div>
+          <div class="lux-skeleton sv-skel-line sv-skel-line--short"></div>
+        </div>
+      </div>
+
+      <p class="is-hidden" id="sv-more-wrap">
+        <button class="lux-btn" id="sv-more" type="button">Показать ещё</button>
+      </p>
+
+      <div class="lux-empty is-hidden" id="sv-empty">
+        <div id="sv-empty-default">
+          <b>Кадров пока нет</b>
+          <p>Выложи первый — он появится у всех, кто подписан на тебя.</p>
+          <p><a class="lux-btn lux-btn--primary" href="compose.html" id="sv-empty-cta">Снять кадр</a></p>
+        </div>
+        <!-- Ошибка первой загрузки — не пустота: свой блок с повтором
+             (`load()` в stream.js), пустой экран остаётся прежним. -->
+        <div class="is-hidden" id="sv-feed-error">
+          <b>Не удалось загрузить кадры</b>
+          <p>Сеть или сервер не ответили. Это не пустая лента — кадры ещё впереди.</p>
+          <p><button class="lux-btn lux-btn--primary" type="button" id="sv-feed-retry">Повторить</button></p>
+        </div>
+      </div>
+
+      <div class="sv-end is-hidden" id="sv-end">
+        <b>Ты посмотрел всё</b>
+        <p>Лента не бесконечная: возвращайся завтра или найди ещё людей —
+          без алгоритма, по каталогу.</p>
+        <p class="lux-row">
+          <a class="lux-btn lux-btn--primary" href="compose.html">Снять кадр</a>
+          <a class="lux-btn" href="search.html">Посмотреть, кто здесь</a>
+        </p>
+      </div>
+
+      <p class="form-alt lux-mt-3">Строго по времени — без алгоритмов.
+        <a href="rewind.html">Год назад</a> ·
+        <a href="rules.html" target="_blank" rel="noopener">Правила сообщества</a></p>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/stream.js"></script>
+  <script src="js/stories.js"></script>
+</body>
+</html>

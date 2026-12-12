@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!-- Вход и регистрация в «Свете». Шесть согласий — отдельные галочки, ни одна
+     не отмечена заранее (docs/20 §3, docs/27 §5). Страница живёт без инлайн-стилей
+     и инлайн-скриптов: она отдаётся со строгой политикой безопасности. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — Свет</title>
+  <meta name="description" content="Вход в «Свет»: лента живых кадров, кастинги, дуэты.">
+  <meta name="robots" content="noindex">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <a class="sv-skip" href="#sv-form">К форме</a>
+
+  <div class="container sv-shell">
+    <header class="lux-topbar sv-top">
+      <a class="lux-btn lux-btn--small" href="index.html">← Свет</a>
+      <span class="sv-grow"></span>
+      <button class="lux-btn lux-btn--small" id="sv-theme-btn" type="button"
+              aria-pressed="false">Светлая тема</button>
+    </header>
+
+    <main id="sv-main">
+      <p class="lux-kicker">Свет · визуальная платформа</p>
+      <h1 class="lux-hero">Заходи<br>по-своему</h1>
+      <p class="lux-lead">Ник, имя и пароль. Больше ничего не просим.</p>
+
+      <div class="lux-row sv-mode-row" role="group" aria-label="Режим">
+        <button class="lux-btn lux-btn--small" id="sv-in" type="button"
+                aria-pressed="true">Вход</button>
+        <button class="lux-btn lux-btn--small" id="sv-up" type="button"
+                aria-pressed="false">Регистрация</button>
+      </div>
+
+      <div class="is-hidden" id="sv-notice" role="alert" aria-live="assertive"></div>
+
+      <form id="sv-form" novalidate>
+        <div class="sv-field">
+          <label class="lux-label" for="sv-handle">Ник — буквы, цифры, точка,
+            подчёркивание</label>
+          <input class="lux-input" id="sv-handle" name="handle" autocomplete="username"
+                 maxlength="32" required aria-describedby="sv-handle-hint">
+          <p class="sv-meta" id="sv-handle-hint">3–32 знака, без пробелов.</p>
+        </div>
+
+        <div class="sv-field is-hidden" id="sv-field-name">
+          <label class="lux-label" for="sv-name">Имя — как тебя показывать</label>
+          <input class="lux-input" id="sv-name" name="display_name" maxlength="64"
+                 autocomplete="name">
+        </div>
+
+        <div class="sv-field is-hidden" id="sv-field-invite">
+          <label class="lux-label" for="sv-invite">Приглашение — код от человека внутри</label>
+          <input class="lux-input" id="sv-invite" name="invite" maxlength="32"
+                  autocomplete="off" placeholder="XXX-XXX-XXX"
+                  aria-describedby="sv-invite-hint">
+          <p class="sv-meta" id="sv-invite-hint">Код нужен, только чтобы войти в клуб.
+            Без него профиль открыт: выложи первый кадр и смотри ленту.</p>
+        </div>
+
+        <div class="sv-field is-hidden" id="sv-field-role">
+          <label class="lux-label" for="sv-role">Кто ты в «Свете»</label>
+          <select class="lux-select" id="sv-role" name="role"
+                  aria-describedby="sv-role-hint">
+            <option value="model">Модель</option>
+            <option value="photographer">Фотограф, видеограф</option>
+            <option value="artist">Артист</option>
+            <option value="musician">Музыкант</option>
+            <option value="actor">Актёр</option>
+            <option value="channel">Канал или паблик</option>
+            <option value="advertiser">Бренд, магазин</option>
+            <option value="viewer">Просто пользователь</option>
+          </select>
+          <p class="sv-meta" id="sv-role-hint">Кем ты являешься в бирже — выбираешь
+            сам, и это не даёт доступа к чужим данным. Режим «Агентство» включается
+            потом в настройках, а право разбирать чужие кадры и жалобы выдаёт только
+            владелец площадки.</p>
+        </div>
+
+        <div class="sv-field">
+          <label class="lux-label" for="sv-password">Пароль — не короче 8 знаков</label>
+          <div class="sv-pass-row">
+            <input class="lux-input" id="sv-password" name="password" type="password"
+                   autocomplete="current-password" minlength="8" required
+                   aria-describedby="sv-password-hint">
+            <button class="lux-btn lux-btn--small" id="sv-reveal" type="button"
+                    aria-pressed="false" aria-controls="sv-password"
+                    aria-label="Показать пароль"><svg class="sv-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+          <p class="sv-meta" id="sv-password-hint">В базе только хеш. Забыл пароль — владелец вернёт доступ.</p>
+        </div>
+
+        <fieldset class="sv-checks is-hidden" id="sv-checks">
+          <legend class="lux-label">Отдельные согласия — ставишь сам, ничего
+            не выбрано за тебя</legend>
+
+          <label class="sv-check"><input type="checkbox" name="oferta">
+            <span>Я прочитал(а) <a href="terms.html" target="_blank" rel="noopener">пользовательское
+              соглашение</a>, <a href="oferta.html" target="_blank" rel="noopener">оферту услуг</a>
+              и согласен(на) с ними.</span></label>
+
+          <label class="sv-check"><input type="checkbox" name="pd">
+            <span>Даю <a href="consent.html" target="_blank" rel="noopener">отдельное согласие
+              на обработку персональных данных</a> по <a href="privacy.html" target="_blank"
+              rel="noopener">политике</a>.</span></label>
+
+          <label class="sv-check"><input type="checkbox" name="photo">
+            <span>Разрешаю публиковать мои фотографии в ленте, профиле и превью «Света».
+              Могу отозвать в любой момент.</span></label>
+
+          <label class="sv-check"><input type="checkbox" name="spread">
+            <span>Даю <a href="consent-spread.html" target="_blank" rel="noopener">отдельное
+              согласие на распространение</a>: профиль и кадры видны другим
+              людям.</span></label>
+
+          <label class="sv-check"><input type="checkbox" name="msgs">
+            <span>Согласен(на) на комментарии, жалобы и уведомления по делам.</span></label>
+
+          <label class="sv-check"><input type="checkbox" name="age">
+            <span>Мне есть 18 лет, и я отвечаю за то, что публикую.
+              <a href="rules.html" target="_blank" rel="noopener">Правила сообщества</a>.</span></label>
+        </fieldset>
+
+        <button class="lux-btn lux-btn--primary" id="sv-submit" type="submit">Войти</button>
+      </form>
+
+      <p class="form-alt lux-mt-3">Комиссия 20–30% — только за услуги.
+        Гонорары идут людям напрямую.</p>
+    </main>
+  </div>
+
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

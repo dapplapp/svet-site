@@ -1,0 +1,864 @@
+/* ==========================================================================
+ * LUXE Design System v1.4 — тихий люкс для веба (standalone, portable)
+ * Один файл — вся система. Ноль зависимостей, ноль внешних запросов.
+ * Эталоны: Apple HIG (Clarity/Deference/Depth, иерархия весом/размером/цветом,
+ * 44pt-цели, Dynamic Type) + quiet luxury 2026 (whitespace, 1 serif + 1 sans,
+ * приглушённые neutrals, один акцент, motion шёпотом, скорость как статус).
+ * Перенос: скопируй этот файл (+ шрифты, если нужны Prata/Manrope) в любой
+ * проект, подключи одним <link>, используй классы .lux-*. Дока: design-system/README.md
+ * ========================================================================== */
+
+/* ---------- 1. Токены ---------- */
+:root {
+  color-scheme: dark;
+  /* Цвет: приглушённые neutrals (не чистые #000/#fff — режет глаза на OLED) */
+  --lux-ink: #ece9e2;
+  --lux-bg: #111110;
+  --lux-muted: rgba(236, 233, 226, 0.62);
+  --lux-faint: rgba(236, 233, 226, 0.38);
+  --lux-accent: #c9f31d;
+  --lux-accent-ink: #111110;
+  --lux-danger: #ff5d5d;
+  --lux-info: #4da3ff;
+  --lux-warn: #e0a100;
+
+  /* Текст и границы состояний: в светлой теме лайм и коралловый на белом не читаются,
+     поэтому у цвета-как-текста отдельные значения (проверка — tests/test_contrast.py). */
+  --lux-accent-text: #c9f31d;
+  --lux-danger-text: #ff5d5d;
+  --lux-info-text: #4da3ff;
+  --lux-warn-text: #e0a100;
+  /* --lux-faint остаётся для декора; приглушённый ТЕКСТ читается по --lux-meta */
+  --lux-meta: rgba(236, 233, 226, 0.72);
+  /* Знак на тёмной подложке (оверлей историй): светлая тема его не меняет,
+     иначе в ней тёмный --lux-ink ложится на тёмный же оверлей. */
+  --lux-media-ink: #f2efe8;
+  --lux-hairline: rgba(236, 233, 226, 0.16);
+  --lux-card: rgba(255, 255, 255, 0.025);
+  --lux-glass: rgba(17, 17, 16, 0.72);
+  /* Блик кромки стекла и тёплая подложка кадра (ambient-and-states):
+     блик — только верхняя нить стекла, подложка — паспарту пустого кадра. */
+  --lux-glass-hi: rgba(255, 255, 255, 0.08);
+  --lux-frame-warm: rgba(232, 196, 124, 0.07);
+
+  /* Шрифт: 1 serif (дисплей) + 1 sans (текст) + 1 mono (метки). Фолбэки системные,
+     чтобы файл работал и без self-hosted шрифтов. */
+  --lux-font-display: "Prata", Georgia, "Times New Roman", serif;
+  --lux-font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --lux-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Типографическая шкала (clamp = fluid, как Dynamic Type) */
+  --lux-t-hero: clamp(2.5rem, 6vw + 1rem, 4rem);
+  --lux-t-title: clamp(2rem, 5.6vw + 1rem, 3.25rem);
+  --lux-t-h3: 1.05rem;
+  --lux-t-body: 1rem;
+  --lux-t-small: 0.85rem;
+  --lux-t-micro: 0.72rem;
+  /* Ритм строки и мера чтения: один адрес на все экраны ядра и витрины.
+     Без токена интерлиньяж оставался «normal» (~1.2) на метках и мелком
+     тексте, а длина строки задавалась литералами 60ch/65ch в трёх файлах. */
+  --lux-lh-body: 1.65;
+  --lux-lh-heading: 1.04;
+  --lux-measure: 65ch;
+  --lux-dur: 180ms;
+
+  /* Шаг и воздух (8pt-сетка Apple) */
+  --lux-s1: 8px;
+  --lux-s2: 16px;
+  --lux-s3: 24px;
+  --lux-s4: 40px;
+  --lux-s5: 64px;
+
+  /* Радиусы и движение */
+  --lux-r-lg: 18px;
+  --lux-r-md: 12px;
+  --lux-r-pill: 999px;
+  --lux-ease: cubic-bezier(0.22, 0.61, 0.21, 1);
+  --lux-tap: 44px;
+}
+
+/* Свет кадра: тон и насыщенность — зарегистрированные переменные, поэтому
+   смена кадра перетекает плавно там, где браузер умеет анимировать градиент
+   по переменной, и мгновенно — где не умеет. Альфа ноль по умолчанию:
+   без сэмпла страница выглядит как раньше. */
+@property --sv-amb-h {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 80;
+}
+
+@property --sv-amb-s {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --sv-amb-a {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* Светлая тема: переключение одним атрибутом <html data-theme="light"> */
+[data-theme="light"] {
+  color-scheme: light;
+  --lux-ink: #141412;
+  --lux-bg: #f5f4f0;
+  --lux-muted: rgba(20, 20, 18, 0.66);
+  --lux-faint: rgba(20, 20, 18, 0.42);
+  --lux-hairline: rgba(20, 20, 18, 0.16);
+  --lux-card: rgba(20, 20, 18, 0.03);
+  --lux-glass: rgba(245, 244, 240, 0.78);
+  --lux-glass-hi: rgba(255, 255, 255, 0.55);
+  --lux-frame-warm: #f6eedd;
+  --lux-accent-text: #576900;
+  --lux-danger-text: #b3261e;
+  --lux-info-text: #0f5b9c;
+  --lux-warn-text: #7a5200;
+  --lux-meta: rgba(20, 20, 18, 0.76);
+}
+
+/* ---------- 2. База ---------- */
+/* Единая коробочная модель: border-box для всего. Без неё поля с width:100%
+   и padding выезжали за вьюпорт (живой замер 390 px: вход давал scrollWidth
+   400>390), а кнопки с min-height жили разной высотой на разных экранах —
+   content-box прибавлял padding сверх заявленных 44/36 pt. Один адрес правила. */
+body *,
+body *::before,
+body *::after {
+  box-sizing: border-box;
+}
+
+body {
+  /* Живой замер 390 px (docs/26 §8): маргин браузера по умолчанию (8 px) ломал
+     правило «кадр до краёв экрана» и добавлял горизонтальный скролл — шапка с
+     `margin: 0 -16px` выезжала за вьюпорт ровно на эти 8 px. Обнуляем здесь,
+     потому что вьюпорт и есть поле: воздух дают контейнеры со своими отступами. */
+  margin: 0;
+  font-family: var(--lux-font-body);
+  line-height: var(--lux-lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background: var(--lux-bg);
+  color: var(--lux-ink);
+}
+
+body .container {
+  max-width: 760px;
+}
+
+body img {
+  max-width: 100%;
+}
+
+/* Ссылки в тексте: системный синий не читается на тёмном фоне и не относится
+   к системе. Берём цвет текста-акцента и всегда держим подчёркивание — состояние
+   не должно различаться только цветом. */
+body a {
+  color: var(--lux-accent-text);
+  text-underline-offset: 3px;
+  text-decoration-color: var(--lux-hairline);
+}
+
+body a:hover,
+body a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+body ::selection {
+  background: var(--lux-accent);
+  color: var(--lux-accent-ink);
+}
+
+/* Ссылка «к содержанию» живёт в системе, а не в приложении: витрина и
+   юридические страницы тоже обязаны дать клавиатуре вход в main. */
+body .sv-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  color: var(--lux-accent-text);
+}
+
+body .sv-skip:focus {
+  left: var(--lux-s2);
+  top: var(--lux-s1);
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lux-tap);
+  padding: 0 var(--lux-s2);
+  background: var(--lux-accent);
+  color: var(--lux-accent-ink);
+  border-radius: var(--lux-r-md);
+  font-weight: 700;
+}
+
+/* ---------- 3. Типографика ---------- */
+body .section-head {
+  margin: var(--lux-s4) 0 var(--lux-s3);
+}
+
+body .section-title,
+body .lux-hero {
+  font-family: var(--lux-font-display);
+  font-size: var(--lux-t-title);
+  line-height: var(--lux-lh-heading);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Балансировка на всех уровнях заголовков: висячее слово на последней строке
+   ломает ритм и на витрине, и в настройках. Один адрес правила. */
+body h1,
+body h2,
+body h3 {
+  text-wrap: balance;
+}
+
+body .lux-hero {
+  font-size: var(--lux-t-hero);
+}
+
+body .section-head > p:last-child,
+body .lux-lead {
+  max-width: var(--lux-measure);
+  line-height: var(--lux-lh-body);
+  color: var(--lux-muted);
+}
+
+body .mono-label,
+body .lux-kicker {
+  font-family: var(--lux-font-mono);
+  letter-spacing: 0.18em;
+  font-size: var(--lux-t-micro);
+  text-transform: uppercase;
+  color: var(--lux-meta);
+}
+
+/* ---------- 4. Верхние панели (sticky + blur) ---------- */
+body .cb-top,
+body .ln-top,
+body .bx-top,
+body .topbar,
+body .pf-top,
+body .lux-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--lux-glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 var(--lux-glass-hi);
+  border-bottom: 1px solid var(--lux-hairline);
+  margin: 0 -16px;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+body .lux-topbar a {
+  text-decoration: none;
+  opacity: 0.75;
+  transition: opacity 0.18s var(--lux-ease);
+}
+
+body .lux-topbar a:hover {
+  opacity: 1;
+}
+
+/* ---------- 5. Кнопки (44pt, вес в ответ) ---------- */
+body .btn,
+body .cb-tab,
+body .cb-btn,
+body .pf-follow,
+body .ln-sub,
+body .ln-chip,
+body .vb-tab,
+body .pf-like,
+body .lux-btn,
+body .lux-chip,
+body .lux-tab {
+  min-height: var(--lux-tap);
+  font-family: var(--lux-font-body);
+  transition: transform 0.18s var(--lux-ease), background-color 0.18s var(--lux-ease),
+    border-color 0.18s var(--lux-ease), opacity 0.18s var(--lux-ease);
+}
+
+body .lux-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  border-radius: var(--lux-r-pill);
+  padding: 10px 22px;
+  border: 1px solid var(--lux-hairline);
+  background: transparent;
+  color: inherit;
+  text-decoration: none;
+}
+
+body .lux-btn--primary {
+  background: var(--lux-accent);
+  border-color: var(--lux-accent);
+  color: var(--lux-accent-ink);
+  font-weight: 700;
+}
+
+body .lux-btn--danger {
+  border-color: var(--lux-danger-text);
+  color: var(--lux-danger-text);
+}
+
+body .lux-btn--small {
+  /* Компактность — в padding и кегле, а не в зоне касания: цель остаётся
+     44 pt по закону системы (Apple HIG). 36 px делали мелкие кнопки
+     промахивающимися и разнобойными по высоте между экранами. */
+  min-height: var(--lux-tap);
+  padding: 6px 16px;
+  font-size: var(--lux-t-small);
+}
+
+body .btn:active,
+body .lux-btn:active,
+body .cb-tab:active,
+body .cb-btn:active,
+body .pf-follow:active,
+body .ln-sub:active,
+body .ln-chip:active,
+body .vb-tab:active {
+  transform: scale(0.97);
+}
+
+body .btn:focus-visible,
+body .lux-btn:focus-visible,
+body .cb-tab:focus-visible,
+body .cb-btn:focus-visible,
+body .pf-follow:focus-visible,
+body .ln-sub:focus-visible,
+body .ln-chip:focus-visible,
+body .vb-tab:focus-visible,
+body .bx-step:focus-visible,
+body .pf-like:focus-visible,
+body input:focus-visible,
+body select:focus-visible,
+body textarea:focus-visible {
+  outline: 2px solid var(--lux-accent-text);
+  outline-offset: 3px;
+}
+
+/* ---------- 6. Карточки ---------- */
+body .cb-deal,
+body .vb-card,
+body .pf-card,
+body .ln-item,
+body .bx-step,
+body .bx-match,
+body .bx-detail,
+body .vb-points,
+body .cb-stat,
+body .pf-soon,
+body .lux-card {
+  border-radius: var(--lux-r-lg);
+  border: 1px solid var(--lux-hairline);
+  background: var(--lux-card);
+  padding: 20px;
+}
+
+body .cb-deal h3,
+body .vb-card h3,
+body .pf-card-body h3,
+body .ln-item h3,
+body .bx-step h3,
+body .lux-card h3 {
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+body .cb-deal p,
+body .vb-card p,
+body .ln-item p,
+body .pf-card-body p,
+body .lux-muted {
+  line-height: 1.65;
+  color: var(--lux-muted);
+}
+
+/* ---------- 7. Цифры, сетки, статусы ---------- */
+body .cb-stat b,
+body .pf-counts b,
+body .pf-stats b,
+body .lux-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+body .cb-stats,
+body .pf-counts {
+  gap: 12px;
+}
+
+body .pf-feed {
+  gap: 8px;
+}
+
+body .pf-shot,
+body .pf-card img {
+  border-radius: var(--lux-r-md);
+}
+
+body .vb-grid,
+body .pf-grid {
+  gap: 16px;
+}
+
+body .cb-status,
+body .ln-tag,
+body .lux-badge {
+  display: inline-block;
+  font-size: var(--lux-t-small);
+  letter-spacing: 0.06em;
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-pill);
+  padding: 4px 12px;
+}
+
+body .lux-badge--ok {
+  background: var(--lux-accent);
+  border-color: var(--lux-accent);
+  color: var(--lux-accent-ink);
+}
+
+body .lux-badge--bad {
+  border-color: var(--lux-danger-text);
+  color: var(--lux-danger-text);
+}
+
+/* ---------- 8. Формы ---------- */
+body input,
+body select,
+body textarea {
+  font: inherit;
+  color: inherit;
+}
+
+body .bx-match select,
+body .lux-input,
+body .lux-select {
+  width: 100%;
+  min-height: var(--lux-tap);
+  border-radius: var(--lux-r-md);
+  border: 1px solid var(--lux-hairline);
+  background: var(--lux-card);
+  color: var(--lux-ink);
+  padding: 8px 12px;
+}
+
+body input[type="checkbox"],
+body input[type="radio"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--lux-accent);
+}
+
+body .lux-label {
+  display: block;
+  font-size: var(--lux-t-small);
+  color: var(--lux-muted);
+  margin-bottom: var(--lux-s1);
+}
+
+/* ---------- 9. Медиа и таблицы ---------- */
+body .lux-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--lux-r-lg);
+  object-fit: cover;
+  border: 2px solid var(--lux-accent);
+  flex: none;
+}
+
+body .lux-divider {
+  border: 0;
+  border-top: 1px solid var(--lux-hairline);
+  margin: var(--lux-s3) 0;
+}
+
+body .lux-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--lux-t-small);
+}
+
+body .lux-table th,
+body .lux-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--lux-hairline);
+}
+
+body .lux-table th {
+  font-family: var(--lux-font-mono);
+  font-size: var(--lux-t-micro);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lux-meta);
+  font-weight: 400;
+}
+
+body .lux-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+body .lux-alert {
+  border: 1px dashed var(--lux-hairline);
+  border-radius: var(--lux-r-lg);
+  padding: 18px 20px;
+  line-height: 1.65;
+  color: var(--lux-muted);
+}
+
+/* Скелетон загрузки (только shimmer, уважает reduced-motion) */
+body .lux-skeleton {
+  border-radius: var(--lux-r-md);
+  /* Градиент считается от цвета текста: белый блик на светлой теме
+     растворялся в фоне, и скелетон был невидим ровно там, где его ждали. */
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--lux-ink) 5%, transparent) 25%,
+    color-mix(in srgb, var(--lux-ink) 13%, transparent) 50%,
+    color-mix(in srgb, var(--lux-ink) 5%, transparent) 75%);
+  background-size: 200% 100%;
+  animation: lux-shimmer 1.6s var(--lux-ease) infinite;
+  min-height: 88px;
+}
+
+@keyframes lux-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- 10. Утилиты ---------- */
+body .lux-mt-1 { margin-top: var(--lux-s1); }
+body .lux-mt-2 { margin-top: var(--lux-s2); }
+body .lux-mt-3 { margin-top: var(--lux-s3); }
+body .lux-mt-4 { margin-top: var(--lux-s4); }
+body .lux-row { display: flex; gap: 10px; flex-wrap: wrap; }
+body .lux-center { text-align: center; }
+
+/* Состояния подсказок и скрытие блока (v1.3) */
+body .lux-alert.is-ok {
+  border-style: solid;
+  border-color: var(--lux-accent-text);
+  color: var(--lux-ink);
+}
+
+body .lux-alert.is-bad {
+  border-style: solid;
+  border-color: var(--lux-danger-text);
+  color: var(--lux-danger-text);
+}
+
+body .is-hidden { display: none !important; }
+
+body .lux-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+body .form-alt {
+  max-width: 65ch;
+  line-height: 1.7;
+  color: var(--lux-meta);
+  font-size: var(--lux-t-small);
+}
+
+/* ---------- 11. Адаптив ---------- */
+@media (max-width: 520px) {
+  body .container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  body .section-head {
+    margin: var(--lux-s3) 0 var(--lux-s2);
+  }
+
+  body .cb-deal,
+  body .ln-item,
+  body .bx-match,
+  body .bx-detail,
+  body .vb-points,
+  body .lux-card {
+    padding: 16px;
+  }
+}
+
+/* ---------- 12. Уважение к движению ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::before,
+  body *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Шиммер умер — скелетон обязан остаться видимым статикой, а не
+     раствориться в фоне темы. */
+  body .lux-skeleton {
+    background: color-mix(in srgb, var(--lux-ink) 9%, transparent);
+  }
+}
+
+/* ---------- 13. Состояния кнопок: disabled и загрузка ---------- */
+body .lux-btn:disabled,
+body .lux-btn.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+body .lux-btn.is-loading {
+  color: transparent;
+  pointer-events: none;
+  position: relative;
+}
+
+body .lux-btn.is-loading::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  opacity: 0.9;
+  animation: lux-spin 0.8s linear infinite;
+  color: var(--lux-ink);
+}
+
+body .lux-btn--primary.is-loading::after {
+  color: var(--lux-accent-ink);
+}
+
+@keyframes lux-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 14. Свитч ---------- */
+body .lux-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: var(--lux-tap);
+}
+
+body .lux-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+body .lux-switch .track {
+  width: 50px;
+  height: 30px;
+  border-radius: var(--lux-r-pill);
+  border: 1px solid var(--lux-hairline);
+  background: var(--lux-card);
+  position: relative;
+  transition: background-color 0.18s var(--lux-ease);
+  flex: none;
+}
+
+body .lux-switch .track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--lux-muted);
+  transition: transform 0.18s var(--lux-ease), background-color 0.18s var(--lux-ease);
+}
+
+body .lux-switch input:checked + .track {
+  background: var(--lux-accent);
+  border-color: var(--lux-accent);
+}
+
+body .lux-switch input:checked + .track::after {
+  transform: translateX(20px);
+  background: var(--lux-accent-ink);
+}
+
+body .lux-switch input:focus-visible + .track {
+  outline: 2px solid var(--lux-accent-text);
+  outline-offset: 3px;
+}
+
+/* ---------- 15. Модалка (доступная: Esc, оверлей, фокус) ---------- */
+body .lux-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.6);
+  /* Прокрутка под диалогом не уезжает дальше: окно держит свой скролл. */
+  overscroll-behavior: contain;
+}
+
+body .lux-modal.is-open {
+  display: flex;
+}
+
+body .lux-dialog {
+  width: min(480px, 100%);
+  max-height: calc(100% - var(--lux-s5));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--lux-bg);
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-lg);
+  padding: var(--lux-s3);
+}
+
+body .lux-dialog h3 {
+  margin: 0 0 8px;
+  letter-spacing: -0.01em;
+}
+
+body .lux-dialog p {
+  color: var(--lux-muted);
+  line-height: 1.65;
+}
+
+/* ---------- 16. Тост ---------- */
+body .lux-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 16px);
+  z-index: 60;
+  background: var(--lux-ink);
+  color: var(--lux-bg);
+  border-radius: var(--lux-r-pill);
+  padding: 12px 22px;
+  font-size: var(--lux-t-small);
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s var(--lux-ease), transform 0.22s var(--lux-ease);
+  max-width: min(520px, calc(100vw - 32px));
+  text-align: center;
+}
+
+body .lux-toast.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- 17. Нижний таббар (превью — static, в приложении — fixed) ---------- */
+body .lux-tabbar {
+  display: flex;
+  border: 1px solid var(--lux-hairline);
+  border-radius: var(--lux-r-lg);
+  overflow: hidden;
+  background: var(--lux-card);
+}
+
+body .lux-tabbar--fixed {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  border-radius: var(--lux-r-lg);
+  background: var(--lux-glass);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 var(--lux-glass-hi);
+}
+
+body .lux-tabbar a {
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+  text-align: center;
+  padding: 12px 4px 10px;
+  font-size: var(--lux-t-small);
+  opacity: 0.6;
+  min-height: var(--lux-tap);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+body .lux-tabbar a.is-active {
+  opacity: 1;
+  color: var(--lux-accent-text);
+  font-weight: 700;
+}
+
+/* Стекло с запасом: без размытия или при выбранной непрозрачности шапка
+   и таббар честно падают в сплошной фон страницы, а не просвечивают
+   полупрозрачной плёнкой поверх проезжающего текста. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body .cb-top,
+  body .ln-top,
+  body .bx-top,
+  body .topbar,
+  body .pf-top,
+  body .lux-topbar,
+  body .lux-tabbar--fixed {
+    background: var(--lux-bg);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body .cb-top,
+  body .ln-top,
+  body .bx-top,
+  body .topbar,
+  body .pf-top,
+  body .lux-topbar,
+  body .lux-tabbar--fixed {
+    background: var(--lux-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- 18. Пустое состояние ---------- */
+body .lux-empty {
+  text-align: center;
+  padding: var(--lux-s4) var(--lux-s2);
+  border: 1px dashed var(--lux-hairline);
+  border-radius: var(--lux-r-lg);
+  color: var(--lux-muted);
+  line-height: 1.65;
+}
+
+body .lux-empty b {
+  display: block;
+  color: var(--lux-ink);
+  font-size: 1.1rem;
+  margin-bottom: 6px;
+}
+

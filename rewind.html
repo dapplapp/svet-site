@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- Воспоминания «год назад»: только свои живые кадры годичной давности.
+     Никаких рекомендаций, чужих имён и обобщений — страница читает один адрес
+     и показывает то, что человек сам снял и сам же увидел. Строгая политика:
+     стили и сценарии только внешними файлами. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Год назад — Свет</title>
+  <meta name="description" content="Твои живые кадры, снятые в эти дни год назад.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111110">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js"></script>
+</head>
+<body class="sv-page-rewind" data-tabbar>
+  <a class="sv-skip" href="#sv-main">К основному содержанию</a>
+
+  <div class="container sv-shell">
+    <header class="lux-topbar sv-top">
+      <a class="sv-brand" href="stream.html">Свет</a>
+      <span class="sv-grow"></span>
+      <a class="lux-btn lux-btn--small" href="profile.html">Профиль</a>
+    </header>
+
+    <main id="sv-main">
+      <h1 class="sv-title">Год назад</h1>
+      <p class="sv-meta">Кадры, которые ты снял(а) в эти дни год назад. Только твои —
+        без чужих имён, без подсказок и без оценки.</p>
+
+      <div class="is-hidden" id="sv-notice" role="alert" aria-live="assertive"></div>
+      <p class="sv-quiet is-hidden" id="sv-empty">В эти дни год назад кадров не нашлось.</p>
+      <div class="sv-rewind-grid" id="sv-rewind-grid"></div>
+    </main>
+  </div>
+
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/rewind.js"></script>
+</body>
+</html>

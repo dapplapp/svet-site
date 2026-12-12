@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<!-- 404: тихо, по-люкс. Без паники, с выходом. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Нет такой страницы — Свет</title>
+  <meta name="description" content="Такой страницы нет. Загляни в живые кадры или на главную — там всё и происходит.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111110">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js"></script>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <a class="sv-skip" href="#sv-main">К содержанию</a>
+  <div class="container sv-shell">
+    <header class="lux-topbar sv-top">
+      <a class="lux-btn lux-btn--small" href="index.html">← На главную</a>
+      <span class="sv-grow"></span>
+      <button class="lux-btn lux-btn--small" id="sv-theme-btn" type="button"
+              aria-pressed="false">Светлая тема</button>
+    </header>
+
+    <main id="sv-main" class="sv-doc">
+      <div class="e404">
+      <p class="mono-label">ошибка 404</p>
+      <h1 class="code">Нет кадра</h1>
+      <p>Такой страницы нет — возможно, съёмка ещё не вышла. Загляни на главную или в живые кадры: там всё и происходит.</p>
+      <div class="lux-row">
+        <a class="lux-btn lux-btn--primary" href="stream.html">Кадры</a>
+        <a class="lux-btn" href="agents.html">Витрина</a>
+      </div>
+      </div>
+    </main>
+  </div>
+  <script src="js/app.js"></script>
+</body>
+</html>

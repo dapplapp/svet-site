@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- Письма закрытого клуба: нити один на один только из общего контекста.
+     Открытая регистрация с перепиской — после слова юриста (docs/27 §10 №9);
+     сейчас контур закрытый: приглашение, сделка, ответ. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Письма — Свет</title>
+  <meta name="description" content="Переписка закрытого клуба: нити из приглашений и сделок, факты без содержания.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111110">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <a class="sv-skip" href="#sv-main">К основному содержанию</a>
+
+  <div class="container sv-shell">
+    <header class="lux-topbar sv-top">
+      <a class="lux-btn lux-btn--small" href="inbox.html">← Тебе</a>
+      <span class="lux-badge" id="sv-mode">проверяю связь</span>
+      <span class="sv-grow"></span>
+      <button class="lux-btn lux-btn--small" id="sv-theme-btn" type="button"
+              aria-pressed="false">Тема</button>
+    </header>
+
+    <main id="sv-main">
+      <h1 class="sv-title">Письма</h1>
+      <p class="sv-title-note">закрытый клуб · только контекст</p>
+
+      <div class="is-hidden" id="sv-notice" role="alert" aria-live="assertive"></div>
+
+      <div class="lux-empty is-hidden" id="sv-login-note">
+        <b>Сначала войди</b>
+        <p>Письма — только своим: нить открывается из приглашения, сделки или ответа.</p>
+        <p><a class="lux-btn lux-btn--primary" href="login.html">Войти</a></p>
+      </div>
+
+      <section class="lux-card is-hidden" id="sv-dm-mode" aria-labelledby="sv-dm-mode-title">
+        <h2 id="sv-dm-mode-title">Кто может писать</h2>
+        <p class="sv-quiet">По умолчанию пишут только те, с кем есть общее дело.</p>
+        <div class="sv-actions" id="sv-dm-mode-btns"></div>
+      </section>
+
+      <h2>Нити</h2>
+      <ul class="sv-list" id="sv-threads" aria-live="polite"></ul>
+      <div class="lux-empty is-hidden" id="sv-threads-empty">
+        <b>Нитей пока нет</b>
+        <p>Из приглашения, сделки или ответа.</p>
+      </div>
+
+      <section class="lux-card is-hidden" id="sv-window" aria-labelledby="sv-window-title">
+        <h2 id="sv-window-title">Нить</h2>
+        <ul class="sv-list" id="sv-messages" aria-live="polite"></ul>
+        <form class="sv-form" id="sv-message-form">
+          <label class="lux-visually-hidden" for="sv-message-field">Текст сообщения</label>
+          <input class="lux-input" type="text" id="sv-message-field" maxlength="500"
+                 placeholder="Написать по делу…" required autocomplete="off">
+          <button class="lux-btn lux-btn--primary lux-btn--small" type="submit"
+                  id="sv-send-message" aria-label="Отправить"><svg class="sv-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+        </form>
+        <div class="sv-actions lux-mt-2">
+          <button class="lux-btn lux-btn--small" id="sv-refresh" type="button"
+                  aria-label="Обновить"><svg class="sv-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg></button>
+          <button class="lux-btn lux-btn--small lux-btn--danger" id="sv-close-thread" type="button">Закрыть нить</button>
+        </div>
+      </section>
+
+      <section class="lux-card lux-mt-3" aria-labelledby="sv-bridge-title">
+        <h2 id="sv-bridge-title">Сквозная связь</h2>
+        <p class="sv-quiet">Контекст и факты — без содержания в журнале.
+          Сквозная связь — в приложении клуба по адресу релея ниже.</p>
+        <label class="lux-label" for="sv-relay-url">Адрес релея</label>
+        <input class="lux-input" type="url" id="sv-relay-url"
+               placeholder="https://relay.example.ru" autocomplete="off">
+        <div class="sv-actions lux-mt-2">
+          <button class="lux-btn lux-btn--small" id="sv-relay-save" type="button">Запомнить</button>
+          <button class="lux-btn lux-btn--small lux-btn--primary" id="sv-relay-open" type="button">Открыть связь</button>
+        </div>
+      </section>
+
+      <p class="form-alt lux-mt-3">Факты — без содержания, по сроку.
+        <a href="rules.html">Правила сообщества</a></p>
+    </main>
+  </div>
+
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dm.js"></script>
+</body>
+</html>

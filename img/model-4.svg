@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#262016"/>
+      <stop offset="50%" stop-color="#191510"/>
+      <stop offset="100%" stop-color="#0F0E0C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.48" r="0.6">
+      <stop offset="0%" stop-color="#FFE9C4" stop-opacity="0.12"/>
+      <stop offset="55%" stop-color="#FFE9C4" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#FFE9C4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="typegrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F2EFE9"/>
+      <stop offset="55%" stop-color="#B8B2A7"/>
+      <stop offset="100%" stop-color="#5A554C"/>
+    </linearGradient>
+    <radialGradient id="rim" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="78%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="90%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect width="800" height="1000" fill="url(#glow)"/>
+  <rect width="800" height="1000" fill="url(#rim)"/>
+
+  <g stroke="#F2EFE9" stroke-opacity="0.05" stroke-width="1">
+    <line x1="0" y1="250" x2="800" y2="250"/>
+    <line x1="0" y1="500" x2="800" y2="500"/>
+    <line x1="0" y1="750" x2="800" y2="750"/>
+    <line x1="200" y1="0" x2="200" y2="1000"/>
+    <line x1="600" y1="0" x2="600" y2="1000"/>
+  </g>
+
+  <g stroke-linecap="round" fill="none">
+    <circle cx="400" cy="180" r="52" stroke="#F2EFE9" stroke-opacity="0.45" stroke-width="1.5"/>
+    <circle cx="400" cy="180" r="34" stroke="#C9F31D" stroke-opacity="0.45" stroke-width="1"/>
+    <line x1="400" y1="128" x2="400" y2="232" stroke="#F2EFE9" stroke-opacity="0.22" stroke-width="1"/>
+  </g>
+  <circle cx="400" cy="164" r="5" fill="#C9F31D"/>
+
+  <g font-family="JetBrains Mono, monospace">
+    <text x="56" y="96" font-size="12" letter-spacing="5" fill="#F2EFE9" fill-opacity="0.35">МОДЕЛЬ — СЛЕДУЮЩАЯ</text>
+    <text x="744" y="96" font-size="12" letter-spacing="5" fill="#F2EFE9" fill-opacity="0.35" text-anchor="end">BEAUTY</text>
+    <text x="56" y="928" font-size="11" letter-spacing="5" fill="#F2EFE9" fill-opacity="0.4">ВХОД В БАЗУ — ОТКРЫТ</text>
+    <text x="744" y="928" font-size="11" letter-spacing="5" fill="#C9F31D" fill-opacity="0.6" text-anchor="end">ОСТАВЬ ЗАЯВКУ</text>
+  </g>
+
+  <g stroke="#C9F31D" stroke-opacity="0.4" stroke-width="1" stroke-linecap="round">
+    <line x1="170" y1="620" x2="630" y2="620"/>
+    <line x1="200" y1="676" x2="600" y2="676"/>
+  </g>
+  <circle cx="170" cy="620" r="4" fill="#C9F31D"/>
+
+  <text transform="rotate(-90 56 500)" x="56" y="500" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="6" fill="#F2EFE9" fill-opacity="0.3">ПРИГЛАШЕНИЕ В КАДР</text>
+
+  <text x="400" y="620" text-anchor="middle" font-family="Prata, Georgia, serif" font-size="320" fill="url(#typegrad)" letter-spacing="-4">ТЫ</text>
+  <text x="400" y="776" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" letter-spacing="8" fill="#C9F31D">BEAUTY — ТВОЁ МЕСТО</text>
+  <text x="400" y="820" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="5" fill="#F2EFE9" fill-opacity="0.4">СЛЕДУЮЩЕЕ ЛИЦО — ТВОЁ</text>
+
+  <rect width="800" height="1000" filter="url(#noise)" opacity="0.04"/>
+</svg>

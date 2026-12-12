@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<!-- UI-kit Luxe v1.1: все элементы системы вживую. Эталон для переноса в другие проекты.
+     Переключатель темы (светлая/тёмная) — демонстрация токенов data-theme. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>UI-kit Luxe — Свет</title>
+  <meta name="description" content="Живая витрина дизайн-системы Luxe: кнопки, формы, табы, таблицы, модалка, тосты.">
+  <meta name="theme-color" content="#111110">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js"></script>
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+</head>
+<body>
+  <a class="sv-skip" href="#sv-main">К содержанию</a>
+  <main id="sv-main" class="container sv-shell">
+    <div class="lux-topbar"><a href="index.html">← На главную</a></div>
+
+    <div class="section-head">
+      <p class="mono-label">Luxe v1.1 — UI-kit</p>
+      <h2 class="section-title">Каждый элемент —<br>вживую</h2>
+      <p>Нажми, переключи, открой: всё ниже работает без сервера. Дока: design-system/README.md</p>
+    </div>
+
+    <div class="lux-row lux-mt-2">
+      <button class="lux-btn lux-btn--small" id="themeBtn" type="button">Светлая тема</button>
+      <a class="lux-btn lux-btn--small" href="profile.html">Профиль</a>
+    </div>
+
+    <section class="kit-sec">
+      <h2>Кнопки</h2>
+      <p>44pt цели, вес в ответ (scale .97), focus-кольцо. Loading — спиннером, без прыжков.</p>
+      <div class="kit-demo">
+        <button class="lux-btn lux-btn--primary" type="button">Основная</button>
+        <button class="lux-btn" type="button">Вторичная</button>
+        <button class="lux-btn lux-btn--danger" type="button">Опасная</button>
+        <button class="lux-btn" type="button" disabled>Недоступна</button>
+        <button class="lux-btn lux-btn--primary is-loading" type="button">Загрузка</button>
+      </div>
+    </section>
+
+    <section class="kit-sec">
+      <h2>Свитч и чекбоксы</h2>
+      <p>Свитч 50×30, чекбоксы 22px в цвете акцента. Тап-зона — вся строка.</p>
+      <div class="kit-demo">
+        <label class="lux-switch"><input type="checkbox" checked><span class="track" aria-hidden="true"></span>Уведомления</label>
+        <label class="lux-switch"><input type="checkbox"><span class="track" aria-hidden="true"></span>Дайджест</label>
+        <label><input type="checkbox" checked> Согласна с офертой</label>
+      </div>
+    </section>
+
+    <section class="kit-sec">
+      <h2>Табы и чипы</h2>
+      <p>Сегмент-контроль: спокойная база, уверенный актив. Один фокус за раз.</p>
+      <div class="kit-demo" id="kitTabs" role="group" aria-label="Кто показан в демо">
+        <button class="lux-btn lux-tab is-active" data-k="1" type="button" aria-pressed="true">Модель</button>
+        <button class="lux-btn lux-tab" data-k="2" type="button" aria-pressed="false">Клиент</button>
+        <button class="lux-btn lux-tab" data-k="3" type="button" aria-pressed="false">Гарант</button>
+      </div>
+    </section>
+
+    <section class="kit-sec">
+      <h2>Поля</h2>
+      <p>44pt, волосяная линия, mono-подписи. Без плейсхолдеров вместо лейблов.</p>
+      <div class="kit-demo kit-block">
+        <label class="lux-label" for="kitName">Имя</label>
+        <input class="lux-input kit-input" id="kitName" type="text" value="Аня">
+        <div class="lux-mt-2"></div>
+        <label class="lux-label" for="kitNiche">Ниша</label>
+        <select class="lux-select" id="kitNiche"><option>fashion</option><option>beauty</option></select>
+      </div>
+    </section>
+
+    <section class="kit-sec">
+      <h2>Бейджи и цифры</h2>
+      <p>Цвет — только смысл. Цифры — табульные, не прыгают.</p>
+      <div class="kit-demo">
+        <span class="lux-badge lux-badge--ok">закрыта</span>
+        <span class="lux-badge">принята</span>
+        <span class="lux-badge lux-badge--bad">спор</span>
+        <b class="lux-num kit-num">4.8 · 30 000 ₽</b>
+      </div>
+    </section>
+
+    <section class="kit-sec">
+      <h2>Таблица</h2>
+      <p>Mono-шапка, копейки — числами, на мобиле — горизонтальный скролл.</p>
+      <div class="kit-demo kit-scroll">
+        <table class="lux-table">
+          <tr><th>id</th><th>стороны</th><th>сумма_коп</th><th>статус</th></tr>
+          <tr><td>d01</td><td>Аня × Майя</td><td>0</td><td>закрыта</td></tr>
+          <tr><td>d02</td><td>шоурум × 3 модели</td><td>3000000</td><td>принята</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="kit-sec">
+      <h2>Модалка и тост</h2>
+      <p>Модалка: Esc и клик по фону закрывают, фокус уходит в диалог. Тост — на 2.5 секунды.</p>
+      <div class="kit-demo">
+        <button class="lux-btn lux-btn--primary" id="openModal" type="button">Открыть диалог</button>
+        <button class="lux-btn" id="showToast" type="button">Показать тост</button>
+      </div>
+    </section>
+
+    <section class="kit-sec">
+      <h2>Подсказки</h2>
+      <p>Обычная подсказка спокойная; успех и отказ различаются по цвету и обводке.</p>
+      <div class="kit-demo kit-block">
+        <div class="lux-alert">Спокойное уведомление без крика.</div>
+        <div class="lux-alert is-ok">Кадр опубликован, подпись живого кадра на месте.</div>
+        <div class="lux-alert is-bad">Кадр снят по жалобе: файл в карантине.</div>
+      </div>
+    </section>
+
+    <section class="kit-sec">
+      <h2>Пустое состояние и скелетон</h2>
+      <p>Пустота объясняется, загрузка — shimmer (молчит при reduced-motion).</p>
+      <div class="kit-demo kit-block">
+        <div class="lux-empty"><b>Споров нет</b>Все сделки идут своим чередом</div>
+        <div class="lux-mt-2"></div>
+        <div class="lux-skeleton"></div>
+      </div>
+    </section>
+
+    <section class="kit-sec">
+      <h2>Таббар</h2>
+      <p>Превью статикой; в приложении — класс lux-tabbar--fixed (safe-area учтён).
+        Разделы здесь те же, что строит `js/app.js`: второй правды о навигации
+        в проекте нет.</p>
+      <nav class="lux-tabbar" aria-label="Демо-навигация">
+        <a href="stream.html" class="is-active">Кадры</a>
+        <a href="search.html">Поиск</a>
+        <a href="compose.html">Снять кадр</a>
+        <a href="inbox.html">Тебе</a>
+        <a href="profile.html">Я</a>
+      </nav>
+    </section>
+
+    <p class="form-alt lux-mt-4">Luxe v1.1 · 0 зависимостей · 0 внешних запросов · только живые фото · reduced-motion respected.</p>
+    <div class="lux-mt-2"></div>
+  </main>
+
+  <div class="lux-modal" id="kitModal" role="dialog" aria-modal="true" aria-labelledby="kmTitle">
+    <div class="lux-dialog">
+      <h3 id="kmTitle">Подтвердить действие?</h3>
+      <p>Так выглядит диалог: заголовок, спокойный текст, два действия. Esc — отмена.</p>
+      <div class="lux-row lux-mt-3">
+        <button class="lux-btn lux-btn--primary" id="modalOk" type="button">Подтвердить</button>
+        <button class="lux-btn" id="modalCancel" type="button">Отмена</button>
+      </div>
+    </div>
+  </div>
+  <div class="lux-toast" id="kitToast" role="status"></div>
+
+  <script src="js/ui-kit.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!-- Съёмка кадра. Отдельная страница, а не форма в ленте: лента — для чтения,
+     здесь человек снимает, подписывает и выкладывает. Первый кадр должен стоить
+     три касания, а не поиск панели среди чужих снимков.
+     Внутри нет ни инлайн-стилей, ни инлайн-скриптов: страница отдаётся со
+     строгой политикой безопасности. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Снять кадр — Свет</title>
+  <meta name="description" content="Снять живой кадр и выложить его в ленту «Света».">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111110">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js" id="sv-theme"></script>
+</head>
+<body class="sv-page-compose" data-tabbar>
+  <a class="sv-skip" href="#sv-main">К основному содержанию</a>
+
+  <div class="container sv-shell">
+    <header class="lux-topbar sv-top">
+      <a class="sv-brand" href="stream.html">Свет</a>
+      <span class="sv-grow"></span>
+      <a class="lux-btn lux-btn--small" id="sv-who" href="login.html">Войти</a>
+    </header>
+
+    <main id="sv-main">
+      <h1 class="sv-title">Снять кадр</h1>
+      <p class="sv-quiet" id="sv-upload-hint">Фото и видео с телефона, до 10 кадров.
+        Метаданные вырежутся до сохранения.</p>
+
+      <div class="is-hidden" id="sv-notice" role="alert" aria-live="assertive"></div>
+
+      <div class="lux-empty is-hidden" id="sv-login-note">
+        <b>Выкладывать могут только свои</b>
+        <p>Свет — закрытый клуб: войди по коду человека внутри — и камеру
+          откроют тебе.</p>
+        <p><a class="lux-btn lux-btn--primary" href="login.html">Войти или зарегистрироваться</a></p>
+      </div>
+
+      <div class="lux-alert is-hidden" id="sv-shadow-note" aria-live="polite">
+        <b>Ты ещё не подтверждена</b>
+        <p id="sv-shadow-text"></p>
+      </div>
+
+      <section class="lux-card sv-upload is-hidden" id="sv-upload" aria-labelledby="sv-upload-title">
+        <h2 id="sv-upload-title" class="lux-visually-hidden">Новый кадр</h2>
+        <div class="sv-draft-bar is-hidden" id="sv-draft-bar" aria-live="polite">
+          <span id="sv-draft-text">Черновик сохранён на этом устройстве.</span>
+          <button class="lux-btn lux-btn--small" id="sv-draft-reset" type="button">Сбросить черновик</button>
+        </div>
+        <!-- Контекстная подсказка (pull revelation, NN/g): появляется рядом с
+             действием, легко закрывается и больше не мешает. Не карусель. -->
+        <div class="sv-first-hint is-hidden" id="sv-first-hint" role="status">
+          <span>Сними живой кадр — устройство само сделает маленькую копию для ленты.
+            Метаданные вырежутся, подпись добавишь после.</span>
+          <button class="lux-btn lux-btn--small" id="sv-first-hint-close" type="button"
+                  aria-label="Понятно, больше не показывать">Понятно</button>
+        </div>
+        <div class="lux-row" role="group" aria-label="Откуда кадры">
+          <button class="lux-btn lux-btn--primary" id="sv-shoot" type="button">Снять кадр</button>
+          <button class="lux-btn" id="sv-pick" type="button">Из альбома</button>
+          <!-- Камера отдаёт один снимок/ролик за раз и добавляет его в пачку; альбом
+               позволяет выбрать сразу несколько. Порядок важен: первый элемент —
+               обложка публикации. -->
+          <input class="lux-visually-hidden" type="file" id="sv-camera" tabindex="-1"
+                 accept="image/*,video/mp4,video/webm" capture="environment" aria-labelledby="sv-shoot"
+                 aria-describedby="sv-upload-title">
+          <input class="lux-visually-hidden" type="file" id="sv-file" tabindex="-1" multiple
+                 accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif,video/mp4,video/webm"
+                 aria-labelledby="sv-pick" aria-describedby="sv-upload-title">
+        </div>
+
+        <p class="sv-meta is-hidden" id="sv-pick-hint" aria-live="polite"></p>
+        <div class="sv-pick-list" id="sv-pick-list"></div>
+
+        <label class="lux-label" for="sv-caption">Подпись, до 500 знаков</label>
+        <textarea class="lux-input" id="sv-caption" maxlength="500" rows="3"
+                  aria-describedby="sv-counter"
+                  placeholder="Что на кадре, где и когда съёмка, кто снимал"></textarea>
+        <p class="sv-meta sv-counter" id="sv-counter" aria-live="polite">0 / 500</p>
+
+        <label class="lux-label" for="sv-album">Папка в мозаике, необязательно</label>
+        <input class="lux-input" id="sv-album" maxlength="60"
+               placeholder="Например: съёмка в лесу">
+
+        <label class="lux-label lux-mt-2" for="sv-place">Место съёмки, необязательно</label>
+        <input class="lux-input" id="sv-place" maxlength="60"
+               placeholder="Студия, лес, город — словами, без карты" autocomplete="off">
+
+        <label class="lux-label lux-mt-2" for="sv-publish-at">Выйти к часу, необязательно</label>
+        <input class="lux-input" id="sv-publish-at" type="datetime-local" autocomplete="off">
+        <p class="sv-meta">До часа кадр виден только тебе. В час выйдет, если согласия на месте.</p>
+
+        <label class="lux-label lux-mt-2" for="sv-track">Субтитры к видео (файл .vtt)</label>
+        <input class="lux-input" id="sv-track" type="file" accept=".vtt,text/vtt" autocomplete="off">
+
+        <label class="lux-switch" for="sv-weekly">
+          <input type="checkbox" id="sv-weekly">
+          <span class="track" aria-hidden="true"></span>
+          <span>Кадры недели — 3–5 кадров одной съёмки</span>
+        </label>
+
+        <label class="lux-switch">
+          <input type="checkbox" id="sv-live">
+          <span class="track" aria-hidden="true"></span>
+          <span>Это живая съёмка, и я имею право её публиковать</span>
+        </label>
+
+        <button class="lux-btn lux-btn--primary" id="sv-send" type="button">Выложить</button>
+      </section>
+
+      <section class="sv-done is-hidden" id="sv-done" aria-live="polite">
+        <b id="sv-done-title">Кадр в ленте</b>
+        <p id="sv-done-note">Спасибо: лента стала живее на один настоящий снимок.</p>
+        <p class="lux-row">
+          <a class="lux-btn lux-btn--primary" href="stream.html">Смотреть ленту</a>
+          <button class="lux-btn" id="sv-again" type="button">Снять ещё</button>
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/compose.js"></script>
+</body>
+</html>

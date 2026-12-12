@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<!-- Настройки человека: режимы, ростер и доступы к анкете, согласия, аккаунт.
+     Всё, что управляет твоими данными, — здесь, а не на витрине профиля.
+     Стили только из css/app.css: страница отдаётся со строгой политикой. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Настройки — Свет</title>
+  <meta name="description" content="Настройки: дополнительные возможности, доступы, согласия, аккаунт.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#111110">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/prata-400-cyrillic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/manrope-400-cyrillic.woff2">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/luxe.css">
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <a class="sv-skip" href="#sv-main">К основному содержанию</a>
+
+  <div class="container sv-shell sv-shell--wide">
+    <header class="lux-topbar sv-top">
+      <a class="lux-btn lux-btn--small" href="profile.html">← Профиль</a>
+      <span class="lux-badge" id="sv-mode">проверяю связь</span>
+      <span class="sv-grow"></span>
+      <button class="lux-btn lux-btn--small" id="sv-theme-btn" type="button"
+              aria-pressed="false">Светлая тема</button>
+    </header>
+
+    <main id="sv-main">
+      <h1 class="sv-title">Настройки</h1>
+
+      <div class="is-hidden" id="sv-notice" role="alert" aria-live="assertive"></div>
+
+      <div class="lux-empty is-hidden sv-login-note--fixed" id="sv-login-note">
+        <b>Сначала войди</b>
+        <p>Настройки — только своим: режимы, доступы и согласия чужим не показывают.</p>
+        <p><a class="lux-btn lux-btn--primary" href="login.html">Войти</a></p>
+      </div>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-card"
+               aria-labelledby="sv-card-title">
+        <h2 id="sv-card-title">Твоя карточка</h2>
+        <p class="sv-meta">Имя — в ленте и поиске. Аватар — твой кадр.</p>
+        <div class="sv-id">
+          <span class="sv-ava sv-ava--big" id="sv-card-ava" aria-hidden="true">С</span>
+          <div class="sv-grow">
+            <label class="lux-label" for="sv-card-name">Имя</label>
+            <input class="lux-input" id="sv-card-name" maxlength="64"
+                   autocomplete="nickname">
+          </div>
+        </div>
+        <label class="lux-label lux-mt-2" for="sv-card-bio">О себе</label>
+        <textarea class="lux-input" id="sv-card-bio" maxlength="160" rows="3"
+                  placeholder="Коротко: чем живёшь, что снимаешь, куда идёшь"></textarea>
+        <p class="sv-meta sv-counter" id="sv-card-counter" aria-live="polite">0 / 160</p>
+        <label class="lux-label lux-mt-2" for="sv-card-role">Кто ты в «Свете»</label>
+        <select class="lux-select" id="sv-card-role">
+          <option value="model">Модель</option>
+          <option value="photographer">Фотограф, видеограф</option>
+          <option value="artist">Артист</option>
+          <option value="musician">Музыкант</option>
+          <option value="actor">Актёр</option>
+          <option value="channel">Канал или паблик</option>
+          <option value="advertiser">Бренд, магазин</option>
+          <option value="viewer">Просто пользователь</option>
+        </select>
+        <p class="sv-meta">Подпись в каталоге. Роли «агентство» и «гарант» — рукой владельца.</p>
+        <p class="lux-row lux-mt-2">
+          <button class="lux-btn lux-btn--primary" id="sv-card-save" type="button">
+            Сохранить</button>
+        </p>
+        <h3 class="lux-mt-3">Аватар</h3>
+        <p class="sv-meta">Кадр из своей сетки.</p>
+        <div class="sv-avatar-grid" id="sv-avatar-grid"></div>
+        <p class="sv-quiet is-hidden" id="sv-avatar-empty">Аватар появится, когда
+          выложишь первый живой кадр.</p>
+        <p class="lux-mt-2 is-hidden" id="sv-avatar-clear-wrap">
+          <button class="lux-btn lux-btn--small" id="sv-avatar-clear" type="button">
+            Убрать аватар</button>
+        </p>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-like-count"
+               aria-labelledby="sv-like-count-title">
+        <h2 id="sv-like-count-title">Число лайков</h2>
+        <p class="sv-meta">По умолчанию число лайков под твоими кадрами видят только
+          ты и владелец площадки. Включи, если хочешь показывать его другим
+          вошедшим. Гость витрины числа не увидит в любом случае.</p>
+        <div class="sv-checks">
+          <label class="sv-check" for="sv-like-count-show">
+            <input type="checkbox" id="sv-like-count-show">
+            <span>Показывать число лайков другим участникам клуба</span>
+          </label>
+        </div>
+        <p class="lux-row lux-mt-2">
+          <button class="lux-btn lux-btn--small lux-btn--primary"
+                  id="sv-like-count-save" type="button">Сохранить</button>
+        </p>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-post-views"
+               aria-labelledby="sv-post-views-title">
+        <h2 id="sv-post-views-title">Свои просмотры</h2>
+        <p class="sv-meta">Показываем только тебе: просмотры твоих кадров по ссылке —
+          <b id="sv-post-views-count">—</b>. Кто именно открывал кадр, площадка не хранит.</p>
+        <p class="sv-meta" id="sv-post-views-windows"></p>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-interest-box"
+               aria-labelledby="sv-interest-title">
+        <h2 id="sv-interest-title">Интересы</h2>
+        <p class="sv-meta">Отмечай то, что тебе близко, или добавь своё название —
+          от двух до 32 знаков, без ссылок и контактов. Интересы видны только
+          вошедшим людям: гость витрины их не увидит.</p>
+        <div class="sv-checks" id="sv-interest-list"></div>
+        <div class="lux-row lux-mt-2">
+          <input class="lux-input" id="sv-interest-new" maxlength="32"
+                 placeholder="Своё название" aria-label="Новый интерес">
+          <button class="lux-btn lux-btn--small" id="sv-interest-add"
+                  type="button">Добавить</button>
+        </div>
+        <p class="lux-row lux-mt-2">
+          <button class="lux-btn lux-btn--primary" id="sv-interest-save"
+                  type="button">Сохранить интересы</button>
+        </p>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-modes"
+               aria-labelledby="sv-modes-title">
+        <h2 id="sv-modes-title">Дополнительные возможности</h2>
+        <p class="sv-meta">Сеть открыта каждому, и лента работает без всего этого.
+          Здесь — роли, которые ты включаешь сам, когда хочешь тоже вести анкету,
+          ростер или искать исполнителей. Каждая открывает только твои собственные
+          данные — ни чужих кадров, ни чужих жалоб. Право разбирать чужое выдаёт
+          только владелец площадки, и включиться сюда нельзя.</p>
+        <ul class="sv-list" id="sv-mode-list"></ul>
+        <div id="sv-grants"></div>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-anketa"
+               aria-labelledby="sv-anketa-title">
+        <h2 id="sv-anketa-title">Моя анкета</h2>
+        <p class="sv-meta">Поля, которые человек заполняет сам: город, рост,
+          параметры, опыт и ссылки. Ниша и цена живут в дополнительных возможностях.
+          Агент увидит отмеченные поля только после твоего «да» в ростере; витрина
+          агентств не видит ни одного из них. Паспорт и телефон площадка не собирает.</p>
+        <div class="lux-mt-2">
+          <label class="sv-meta" for="sv-anketa-city">Город</label>
+          <input class="lux-input" id="sv-anketa-city" maxlength="80" autocomplete="address-level2">
+          <label class="sv-meta" for="sv-anketa-height">Рост, см</label>
+          <input class="lux-input" id="sv-anketa-height" inputmode="numeric" maxlength="3">
+          <label class="sv-meta" for="sv-anketa-params">Параметры</label>
+          <input class="lux-input" id="sv-anketa-params" maxlength="120">
+          <label class="sv-meta" for="sv-anketa-experience">Опыт</label>
+          <textarea class="lux-input" id="sv-anketa-experience" maxlength="240" rows="2"></textarea>
+          <label class="sv-meta" for="sv-anketa-links">Ссылки на свои страницы</label>
+          <textarea class="lux-input" id="sv-anketa-links" maxlength="400" rows="2"></textarea>
+        </div>
+        <p class="lux-row lux-mt-2">
+          <button class="lux-btn lux-btn--primary" id="sv-anketa-save" type="button">
+            Сохранить анкету</button>
+        </p>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-circle"
+               aria-labelledby="sv-circle-title">
+        <h2 id="sv-circle-title">Мой круг</h2>
+        <p class="sv-meta">До двадцати человек, которым видны твои истории даже без
+          подписки. Круг только сужает видимость: он не открывает анкету и не даёт
+          права разбирать чужие кадры. Убрать человека можно в любой момент.</p>
+        <div class="lux-row lux-mt-2">
+          <input class="lux-input" id="sv-circle-handle" maxlength="32"
+                 placeholder="Ник человека" aria-label="Ник человека для круга">
+          <button class="lux-btn lux-btn--small" id="sv-circle-add" type="button">Добавить</button>
+        </div>
+        <p class="sv-quiet" id="sv-circle-count"></p>
+        <ul class="sv-list" id="sv-circle-list"></ul>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-roster"
+               aria-labelledby="sv-roster-title">
+        <h2 id="sv-roster-title">Ростер и доступы к анкете</h2>
+        <p class="sv-meta">Агент попадает в твой список только после твоего «да» и
+          видит ровно те поля, которые ты оставишь галочками. Доступ можно закрыть в
+          любой момент: закрытая сделка при этом остаётся документом, а не исчезает
+          задним числом (ст. 21 152-ФЗ, <a href="privacy.html">политика</a>).</p>
+        <div id="sv-roster-invite" class="lux-mt-2"></div>
+        <ul class="sv-list" id="sv-roster-list"></ul>
+        <h3 class="lux-mt-3">Кого ты впустил(а)</h3>
+        <ul class="sv-list" id="sv-grants-list"></ul>
+        <h3 class="lux-mt-3">Кто смотрел твою анкету</h3>
+        <ul class="sv-list" id="sv-views-list"></ul>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-consents"
+               aria-labelledby="sv-consents-title">
+        <h2 id="sv-consents-title">Твои согласия</h2>
+        <p class="sv-meta">Каждое согласие можно отозвать в любой момент
+          (ст. 21 152-ФЗ). Сам факт акцепта остаётся в журнале — он доказывает,
+          что обработка до отзыва была добровольной. Что переживает удаление
+          аккаунта: <a href="privacy.html" target="_blank" rel="noopener">политика</a>,
+          §8.6.</p>
+        <ul class="sv-list" id="sv-consent-list"></ul>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-invites"
+               aria-labelledby="sv-invites-title">
+        <h2 id="sv-invites-title">Мои приглашения</h2>
+        <div id="sv-club-invite" class="is-hidden">
+          <label class="lux-label" for="sv-club-invite-code">Код приглашения</label>
+          <div class="lux-row lux-mt-2">
+            <input class="lux-input" id="sv-club-invite-code" maxlength="32"
+                   autocomplete="off" placeholder="XXX-XXX-XXX">
+            <button class="lux-btn lux-btn--primary" id="sv-club-invite-submit"
+                    type="button">Войти в клуб</button>
+          </div>
+          <p class="sv-meta">Код даёт человек внутри. Можно встать в очередь на главной.</p>
+        </div>
+        <p class="sv-meta">Код приводит человека, порука оживляет: квота
+          тратится сразу при выдаче кода и возвращается только когда человек
+          ожил. Отказ или семидневный срок квоту не возвращают: недошедшие
+          остаются в счёте.</p>
+        <ul class="sv-list" id="sv-invite-list"></ul>
+        <h3 class="lux-mt-3">Ждут поруки</h3>
+        <ul class="sv-list" id="sv-invite-waiting"></ul>
+        <h3 class="lux-mt-3">Моё древо</h3>
+        <div id="sv-invite-tree"></div>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-pulse"
+               aria-labelledby="sv-pulse-title">
+        <h2 id="sv-pulse-title">Плотность клуба</h2>
+        <p class="sv-meta">Служебное измерение, а не витрина: видно только тому, кому площадка
+          доверила числа. Здесь нет людей — только состояние петли:
+          сколько приглашённых доживают до живого кадра и поруки, и сколько кодов
+          уходит на одного оживлённого человека.</p>
+        <ul class="sv-list" id="sv-pulse-list"></ul>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-density"
+               aria-labelledby="sv-density-title">
+        <h2 id="sv-density-title">Плотность ленты</h2>
+        <p class="sv-meta">Служебное измерение, а не витрина: видно только тому, кому
+          площадка доверила числа. Это те же числа, по которым решается судьба
+          проекта: сколько кадров лента получает на человека в сутки, какая часть
+          месячной базы заходит каждый день и доживают ли пришедшие на неделе до
+          оживления.</p>
+        <ul class="sv-list" id="sv-density-list"></ul>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-owner-book"
+               aria-labelledby="sv-owner-book-title">
+        <h2 id="sv-owner-book-title">Книга замеров</h2>
+        <p class="sv-meta">Закрытие месяца одной строкой: выручка, сделки, рубли в час
+          и доля оживлённых. Числа считаются из сделок и событий ядра, а не вписываются
+          руками. Планка петли появляется после трёх закрытий.</p>
+        <ul class="sv-list" id="sv-owner-book-list"></ul>
+        <button class="lux-btn lux-btn--primary lux-mt-2" id="sv-owner-book-close"
+                type="button">Закрыть месяц</button>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-owner-forms"
+               aria-labelledby="sv-owner-forms-title">
+        <h2 id="sv-owner-forms-title">Заявки со своего сайта</h2>
+        <p class="sv-meta">Анкеты и брифы приходят сюда же, без внешних сервисов.
+          Видно только по гранту владельца: это измерение спроса, а не витрина.</p>
+        <ul class="sv-list" id="sv-owner-forms-list"></ul>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-notifications"
+               aria-labelledby="sv-notifications-title">
+        <h2 id="sv-notifications-title">Уведомления в браузере</h2>
+        <p class="sv-meta">Можно получать короткие напоминания о событиях в «Тебе»
+          на этом устройстве. В уведомлении нет скрытого содержимого — только повод
+          зайти в площадку. Включение и выключение — твоё решение.</p>
+        <p class="sv-meta" id="sv-notifications-status"></p>
+        <p class="lux-row lux-mt-2">
+          <button class="lux-btn lux-btn--small" id="sv-notifications-toggle"
+                  type="button">Включить уведомления</button>
+        </p>
+      </section>
+
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-account"
+               aria-labelledby="sv-account-title">
+        <h2 id="sv-account-title">Аккаунт</h2>
+        <p class="sv-meta">Выход, копия твоих данных и удаление — рядом, чтобы не искать.</p>
+        <div class="sv-actions lux-row lux-mt-2" id="sv-account-actions"></div>
+      </section>
+
+      <p class="form-alt lux-mt-3"><a href="rules.html" target="_blank" rel="noopener">
+        Правила сообщества</a> — что можно публиковать и как жаловаться.</p>
+
+      <section class="lux-card lux-mt-3" id="sv-my-code"
+               aria-labelledby="sv-my-code-title">
+        <h2 id="sv-my-code-title">Мой код</h2>
+        <p class="lux-muted">Покажи код девушке или распечатай: по нему она
+          попадёт на страницу для моделей. Свой код появится после первого
+          оживления в клубе.</p>
+        <p class="sv-meta">Печатай только после боевого запуска с адресом сайта: в демо код ведёт на localhost.</p>
+        <div id="sv-my-code-svg" class="sv-code-image"></div>
+        <p class="sv-meta" id="sv-my-code-note"></p>
+        <button class="lux-btn lux-btn--small" id="sv-my-code-print"
+                type="button">Печать кода</button>
+      </section>
+
+      <section class="lux-card lux-mt-3" id="sv-my-profile-qr"
+               aria-labelledby="sv-my-profile-qr-title">
+        <h2 id="sv-my-profile-qr-title">QR моего профиля</h2>
+        <p class="lux-muted">Это ссылка на твою страницу, а не код приглашения:
+          клуб по нему не открывается.</p>
+        <div id="sv-my-profile-svg" class="sv-code-image"></div>
+        <p class="sv-meta" id="sv-my-profile-note">Загружаю адрес профиля…</p>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/net.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/qr-block.js"></script>
+</body>
+</html>
