@@ -6,6 +6,16 @@
     reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   } catch (e) {}
 
+  // Значки витрины: `[data-icon]` заполняет единственный набор приложения
+  // (`SvetUI.icon` из js/app.js) — второй копии SVG на главной нет.
+  // Нет набора — остаётся текст рядом со значком, страница не зависит от него.
+  document.querySelectorAll("[data-icon]").forEach(function (el) {
+    var glyphName = el.getAttribute("data-icon");
+    if (window.SvetUI && typeof SvetUI.icon === "function") {
+      el.innerHTML = SvetUI.icon(glyphName, 22);
+    }
+  });
+
   // Появление при скролле.
   var rv = document.querySelectorAll("[data-rv]");
   if ("IntersectionObserver" in window && !reduced) {

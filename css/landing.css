@@ -51,7 +51,6 @@ section{scroll-margin-top:72px}
 .lx-steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .lx-steps li{display:grid;grid-template-columns:56px 1fr;gap:var(--lux-s3);padding:18px 0;border-top:1px solid var(--lux-hairline)}
 .lx-steps li:last-child{border-bottom:1px solid var(--lux-hairline)}
-.lx-steps .n{font-family:var(--lux-font-mono);color:var(--lux-accent-text);font-size:.85rem;padding-top:4px}
 .lx-steps h3{margin:0 0 6px;font-size:1.02rem}
 .lx-steps p{margin:0;color:var(--lux-muted);line-height:1.65}
 .lx-service{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:baseline;padding:18px 0;border-top:1px solid var(--lux-hairline)}
@@ -94,6 +93,36 @@ footer.lx-foot a{color:inherit}
 .vb-points{border:1px dashed var(--lux-hairline);border-radius:var(--lux-r-lg);padding:18px;margin:22px 0}
 .vb-points h3{margin:0 0 8px}
 .vb-points p{margin:0 0 6px;color:var(--lux-muted);line-height:1.65}
+/* Значки-фичи: один набор приложения (data-icon), подпись словами — всегда рядом */
+.lx-ico{width:44px;height:44px;border-radius:var(--lux-r-pill);border:1px solid var(--lux-hairline);background:var(--lux-card);display:inline-flex;align-items:center;justify-content:center;flex:none;color:inherit}
+.lx-ico--sm{width:34px;height:34px}
+.lx-ico svg{display:block}
+.lx-feats{display:grid;gap:0}
+.lx-feat{display:grid;grid-template-columns:44px 1fr;gap:var(--lux-s3);align-items:center;padding:14px 0;border-top:1px solid var(--lux-hairline)}
+.lx-feat:last-child{border-bottom:1px solid var(--lux-hairline)}
+.lx-feat h3{margin:0;font-size:1.02rem}
+.lx-feat p{margin:2px 0 0;color:var(--lux-muted);line-height:1.5}
+.lx-steps .lx-ico{margin-top:2px}
+.lx-flow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--lux-s2)}
+.lx-flow-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 6px;border:1px solid var(--lux-hairline);border-radius:var(--lux-r-pill);background:var(--lux-card);font-weight:600}
+.lx-flow .arr{color:var(--lux-accent-text);font-weight:700}
+.lux-card .lx-ico{margin-bottom:12px}
+.vb-card .lx-ico{margin-bottom:10px}
+/* Свет и подъём: визуал без новых слов, картинок и бесконечных анимаций.
+   Свечение — статика на токене акцента; подъём живёт переходами и умирает
+   вместе с ними при сокращённом движении (глобальное правило luxe.css). */
+.lx-face{background:radial-gradient(640px 320px at 88% -40px,color-mix(in srgb,var(--lux-accent) 14%,transparent),transparent 70%)}
+.lx-sec{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lux-accent-text) 45%,transparent),transparent) 1}
+.lx-ico{background:color-mix(in srgb,var(--lux-accent) 10%,transparent)}
+.lx-feat{transition:transform .35s var(--lux-ease)}
+.lx-feat:hover{transform:translateY(-2px)}
+.lx-sec .lux-card,.vb-card{transition:transform .35s var(--lux-ease),box-shadow .35s var(--lux-ease)}
+.lx-sec .lux-card:hover,.vb-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(10,10,9,.16)}
+.lx-tile{transition:box-shadow .35s var(--lux-ease)}
+.lx-tile:hover,.lx-tile:focus-visible{box-shadow:0 12px 30px rgba(10,10,9,.28)}
+.lx-face .lux-btn--primary:hover{box-shadow:0 10px 26px color-mix(in srgb,var(--lux-accent) 45%,transparent)}
+.lx-foot{position:relative;overflow:hidden}
+.lx-foot-mark{position:absolute;top:10px;right:14px;width:132px;height:132px;opacity:.08;pointer-events:none}
 /* Появление */
 [data-rv]{opacity:0;transform:translateY(14px);transition:opacity .5s var(--lux-ease),transform .5s var(--lux-ease)}
 [data-rv].is-visible{opacity:1;transform:none}

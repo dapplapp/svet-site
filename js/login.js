@@ -73,7 +73,8 @@
         if (!box.checked) missing.push(box);
       });
       if (missing.length) {
-        return say("Нужны все шесть согласий — они отдельные. Не отмечено: " +
+        return say("Нужны все шесть согласий — они отдельные. Отмечено " +
+                   (DOCS.length - missing.length) + " из 6. Не отмечено: " +
                    missing.length + ".", missing[0]);
       }
     }
