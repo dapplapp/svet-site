@@ -1316,6 +1316,57 @@
     }).catch(function () { /* измерение молчит: пусть молчит и этот блок */ });
   }
 
+  // Доступы в сутки: сколько раз площадку трогали — обязанность, которую нельзя
+  // подать задним числом (docs/33 §8). Блок появляется тогда и только тогда,
+  // когда сервер прислал ключ «доступы», то есть когда у человека есть грант
+  // владельца: решать это по роли нельзя, сервер смотрит в таблицу полномочий
+  // (docs/12 §9 №38, страж tests/test_owner_pulse.py).
+  function accessBlock() {
+    var box = document.getElementById("sv-access");
+    var list = document.getElementById("sv-access-list");
+    box.classList.add("is-hidden");
+    if (Svet.state.mode !== "живой") { return; }
+    Svet.stats().then(function (answer) {
+      var access = answer && answer["доступы"];
+      if (!access) { return; }  // ключа нет — права нет: молчим, а не нули показываем
+      list.innerHTML = "";
+
+      function line(text) { list.appendChild(node("li", "sv-meta", text)); }
+      // Пустой запас и измеренный ноль — разные ответы (docs/12 §9 №63): слой
+      // присылает пустоту, и страница обязана сказать это словами.
+      function num(value) {
+        return value === null || value === undefined ? null
+          : String(value).replace(".", ",");
+      }
+
+      line("Сегодня обращений: " + access["сегодня"] + ", вчера: " +
+           access["вчера"] + ", больше всего за окно: " + access["максимум"] + ".");
+      // Порог и срок хранения читаем из ответа, а не помним наизусть: иначе
+      // цифра в тексте однажды разойдётся со слоем данных (docs/12 §9 №47).
+      var reserve = num(access["запас_в_раз"]);
+      line(reserve === null
+        ? "Запас до порога считать ещё нечего — обращений в окне пока нет."
+        : "Порог — " + access["порог"] + " обращений в сутки; запас до него — " +
+          reserve + (access["близко"] ? ", максимум уже близко к порогу." : "."));
+      var kept = access["хранится_дней"];
+      line("Дни хранятся " + kept + " " +
+           Svet.plural(kept, "сутки", "суток", "суток") + ", дальше — уборка.");
+
+      var days = access["сутки"] || [];
+      if (!days.length) {
+        line("По дням пока пусто: обращений ещё не было.");
+      } else {
+        line("По дням, свежие сверху:");
+        days.forEach(function (row) {
+          line(row["day"] + " — " + row["доступов"] + " " +
+               Svet.plural(row["доступов"], "обращение", "обращения", "обращений") +
+               ".");
+        });
+      }
+      box.classList.remove("is-hidden");
+    }).catch(function () { /* измерение молчит: пусть молчит и этот блок */ });
+  }
+
   // Карточка человека: имя, «о себе» и аватар из своего живого кадра.
   // Это не витрина данных, а два действия, которые человек ждёт от фотосети:
   // назваться собой и поставить лицо. Ник здесь не меняется — он адрес.
@@ -1585,6 +1636,7 @@
     notificationsBlock(state);
     pulseBlock();
     densityBlock();
+    accessBlock();
     ownerBookBlock();
     ownerFormsBlock();
     accountBlock();
