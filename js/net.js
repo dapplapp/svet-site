@@ -990,6 +990,22 @@ var Svet = (function () {
       return request("GET", "/me/partner-proposals").then(ok);
     },
 
+    // Двухфакторный вход (9.178): второй шаг входа и кабинет.
+    loginTotp: function (challenge, code) {
+      return request("POST", "/login/totp",
+                     { challenge: challenge, code: code }).then(ok);
+    },
+    totpStart: function () {
+      return request("POST", "/me/totp/start", {}).then(ok);
+    },
+    totpConfirm: function (code) {
+      return request("POST", "/me/totp/confirm", { code: code }).then(ok);
+    },
+    totpDisable: function (password, code) {
+      return request("POST", "/me/totp/disable",
+                     { password: password, code: code }).then(ok);
+    },
+
     // Закладки: сервер — правда, браузер — кэш. Первая фаза жила только в
     // браузере; после входа локальное молча переезжает на сервер.
     save: function (id) {

@@ -12,6 +12,10 @@
   var handle = document.getElementById("sv-handle");
   var password = document.getElementById("sv-password");
   var reveal = document.getElementById("sv-reveal");
+  // Второй шаг входа (9.178): связка живёт пять минут, пароль уже принят.
+  var totpChallenge = "";
+  var totpField = document.getElementById("sv-field-totp");
+  var totpCode = document.getElementById("sv-totp-code");
   var parts = {
     name: document.getElementById("sv-field-name"),
     role: document.getElementById("sv-field-role"),
@@ -60,6 +64,22 @@
 
   document.getElementById("sv-form").addEventListener("submit", function (event) {
     event.preventDefault();
+    if (totpChallenge) {
+      var code = totpCode.value.trim();
+      if (!code) return say("Впиши код из приложения или резервный код.", totpCode);
+      submit.disabled = true;
+      Svet.loginTotp(totpChallenge, code).then(function () {
+        window.location.href = landing(mode);
+      }).catch(function (error) {
+        submit.disabled = false;
+        if (error.status === 401) {
+          totpChallenge = "";
+          totpField.classList.add("is-hidden");
+        }
+        say(Svet.hintText(error), totpCode);
+      });
+      return;
+    }
     if (!handle.value.trim()) return say("Нужно написать ник.", handle);
     if (password.value.length < 8) return say("Пароль короче 8 знаков.", password);
 
@@ -94,7 +114,15 @@
           invite: inviteInput.value.trim()
         });
 
-    work.then(function () {
+    work.then(function (answer) {
+      if (answer && answer.need_totp) {
+        totpChallenge = answer.challenge || "";
+        submit.disabled = false;
+        submit.removeAttribute("aria-busy");
+        totpField.classList.remove("is-hidden");
+        say("Пароль верен. Теперь впиши код из приложения.", totpCode);
+        return;
+      }
       window.location.href = landing(mode);
     }).catch(function (error) {
       submit.disabled = false;

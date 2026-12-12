@@ -99,6 +99,15 @@
           <p class="sv-meta" id="sv-password-hint">В базе только хеш. Забыл пароль — владелец вернёт доступ.</p>
         </div>
 
+        <div class="sv-field is-hidden" id="sv-field-totp">
+          <label class="lux-label" for="sv-totp-code">Код из приложения</label>
+          <input class="lux-input" id="sv-totp-code" name="totp_code" maxlength="20"
+                 autocomplete="one-time-code" inputmode="numeric"
+                 aria-describedby="sv-totp-hint">
+          <p class="sv-meta" id="sv-totp-hint">Пароль уже принят. Впиши свежий
+            шестизначный код — или резервный код с дефисом. Связка живёт пять минут.</p>
+        </div>
+
         <fieldset class="sv-checks is-hidden" id="sv-checks">
           <legend class="lux-label">Отдельные согласия — ставишь сам, ничего
             не выбрано за тебя</legend>

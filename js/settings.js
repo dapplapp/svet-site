@@ -197,6 +197,82 @@
     });
   }
 
+  // Двухфакторный вход (9.178): включение по желанию, секрет — один раз.
+  function totpBlock(state) {
+    var box = document.getElementById("sv-totp-box");
+    var stateLine = document.getElementById("sv-totp-state");
+    var enableBox = document.getElementById("sv-totp-enable");
+    var disableBox = document.getElementById("sv-totp-disable");
+    var startBtn = document.getElementById("sv-totp-start");
+    var startRow = document.getElementById("sv-totp-start-row");
+    var secretInput = document.getElementById("sv-totp-secret");
+    var uriInput = document.getElementById("sv-totp-uri");
+    var confirmInput = document.getElementById("sv-totp-confirm");
+    var confirmBtn = document.getElementById("sv-totp-confirm-btn");
+    var backupsBox = document.getElementById("sv-totp-backups");
+    var backupsList = document.getElementById("sv-totp-backups-list");
+    var offPassword = document.getElementById("sv-totp-off-password");
+    var offCode = document.getElementById("sv-totp-off-code");
+    var offBtn = document.getElementById("sv-totp-off-btn");
+    if (!box || !startBtn) return;
+    box.classList.add("is-hidden");
+    if (Svet.state.mode !== "живой" || !state.me) return;
+
+    function paint() {
+      var on = !!state.me["двухфакторный_вход"];
+      stateLine.textContent = on
+        ? "Второй фактор включён: после пароля нужен свежий код."
+        : "Второй фактор выключен: вход только по паролю.";
+      disableBox.classList.toggle("is-hidden", !on);
+      startRow.classList.toggle("is-hidden", on);
+      box.classList.remove("is-hidden");
+    }
+    paint();
+
+    startBtn.addEventListener("click", function () {
+      startBtn.disabled = true;
+      Svet.totpStart().then(function (answer) {
+        secretInput.value = answer.secret || "";
+        uriInput.value = answer.uri || "";
+        enableBox.classList.remove("is-hidden");
+        confirmInput.focus();
+      }).catch(function (error) {
+        say(Svet.hintText(error), "bad");
+      }).then(function () { startBtn.disabled = false; });
+    });
+
+    confirmBtn.addEventListener("click", function () {
+      var code = confirmInput.value.trim();
+      if (!code) return say("Впиши свежий код из приложения.", "bad");
+      confirmBtn.disabled = true;
+      Svet.totpConfirm(code).then(function (answer) {
+        state.me["двухфакторный_вход"] = true;
+        backupsList.textContent = (answer.backup_codes || []).join("  ");
+        backupsBox.classList.remove("is-hidden");
+        enableBox.classList.add("is-hidden");
+        paint();
+        say("Двухфакторный вход включён. Сохрани резервные коды.", "ok");
+      }).catch(function (error) {
+        say(Svet.hintText(error), "bad");
+      }).then(function () { confirmBtn.disabled = false; });
+    });
+
+    offBtn.addEventListener("click", function () {
+      if (!offPassword.value) return say("Впиши пароль для отключения.", "bad");
+      if (!offCode.value.trim()) return say("Впиши свежий или резервный код.", "bad");
+      offBtn.disabled = true;
+      Svet.totpDisable(offPassword.value, offCode.value.trim()).then(function () {
+        state.me["двухфакторный_вход"] = false;
+        offPassword.value = "";
+        offCode.value = "";
+        paint();
+        say("Двухфакторный вход выключен: вход снова только по паролю.", "ok");
+      }).catch(function (error) {
+        say(Svet.hintText(error), "bad");
+      }).then(function () { offBtn.disabled = false; });
+    });
+  }
+
   // Партнёрские метки бренда (9.177): входящие предложения решает сам бренд.
   // Блок виден только человеку с включённым режимом бренда.
   function partnerBlock(state) {
@@ -1470,6 +1546,7 @@
     likeCountBlock(state);
     postViewsBlock();
     hiddenWordsBlock();
+    totpBlock(state);
     partnerBlock(state);
     interestsBlock();
     modeBlock(state);
