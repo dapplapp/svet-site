@@ -1780,7 +1780,7 @@
       shadow.classList.add("is-hidden");
       document.getElementById("sv-queue-note").classList.add("is-hidden");
       document.getElementById("sv-install-note").classList.add("is-hidden");
-      document.getElementById("sv-club-note").classList.remove("is-hidden");
+      document.getElementById("sv-club-note").classList.toggle("is-hidden", demoShown);
     }
   }
 

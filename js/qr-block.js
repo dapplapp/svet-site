@@ -18,7 +18,12 @@
   }
 
   function load() {
-    return Svet.myInviteCodes().then(function (data) {
+    return Svet.boot().then(function () {
+      if (!Svet.state.me) return null;
+      return Svet.myInviteCodes();
+    }).then(function (data) {
+      if (!data) return;
+      box.classList.remove("is-hidden");
       var codes = data.codes || [];
       var free = codes.filter(function (c) { return !c.used; })[0];
       if (!free) {
@@ -40,9 +45,10 @@
 // Ведёт на тот же адрес, что открывает профиль из ленты (`profile.html?k=`).
 (function () {
   "use strict";
+  var box = document.getElementById("sv-my-profile-qr");
   var svg = document.getElementById("sv-my-profile-svg");
   var note = document.getElementById("sv-my-profile-note");
-  if (!svg || !note) return;
+  if (!box || !svg || !note) return;
   fetch("/api/v1/me", { credentials: "same-origin" })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
@@ -51,6 +57,7 @@
         note.textContent = "Войди, и здесь появится QR твоего профиля.";
         return;
       }
+      box.classList.remove("is-hidden");
       var url = window.location.origin + "/profile.html?k=" +
         encodeURIComponent(handle);
       var qr = qrcode(0, "M");

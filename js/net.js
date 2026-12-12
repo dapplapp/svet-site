@@ -320,6 +320,7 @@ var Svet = (function () {
     boot: function () {
       if (booted) return booted;
       booted = request("GET", "/health").then(function (result) {
+        if (result.status >= 400) throw new Error("сервер не ответил");
         state.mode = "живой";
         state.dm = (result.data && result.data["переписка"]) || null;
         // Глобальный юридический тормоз `--no-comments` живёт на сервере и не
