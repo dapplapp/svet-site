@@ -935,6 +935,12 @@ var Svet = (function () {
       return request("GET", "/tags/" + encodeURIComponent(clean)).then(ok);
     },
 
+    byWord: function (word) {
+      if (state.mode !== "живой") return Promise.resolve({ items: [] });
+      if (!word || String(word).trim().length < 2) return Promise.resolve({ items: [] });
+      return request("GET", "/search/frames?q=" + encodeURIComponent(word)).then(ok);
+    },
+
     // Поиск людей по интересу — только внутри клуба: сервер требует вход и
     // отдаёт живых авторов с активным распространением. Гостевая витрина
     // здесь не участвует — она не знает ни интересов, ни этого адреса.

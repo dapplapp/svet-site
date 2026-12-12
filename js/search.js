@@ -231,15 +231,11 @@
       return runInterest(interest);
     }
     remember(word);
-    var lower = word.toLowerCase();
-    return Promise.all([Svet.profiles(word), Svet.feed()]).then(function (both) {
+    // Слово по кадрам ищет сервер по всей видимой ленте (9.181),
+    // а не фильтр загруженной первой страницы в браузере.
+    return Promise.all([Svet.profiles(word), Svet.byWord(word)]).then(function (both) {
       var peopleRows = both[0].items || [];
-      var items = both[1].items || [];
-      var frameHits = items.filter(function (item) {
-        var hay = ((item.caption || "") + " " + (item.display_name || "") + " " +
-          (item.handle || "")).toLowerCase();
-        return hay.indexOf(lower) >= 0;
-      });
+      var frameHits = both[1].items || [];
 
       peopleList.innerHTML = "";
       framesList.innerHTML = "";
