@@ -136,6 +136,67 @@
     box.classList.remove("is-hidden");
   }
 
+  // Скрытые слова (9.175): реплики с моим словом прячутся только у меня.
+  // Список принадлежит мне: гость и демо блок не видят, чужие слова не читаются.
+  function hiddenWordsBlock() {
+    var box = document.getElementById("sv-hidden-words");
+    var list = document.getElementById("sv-hidden-list");
+    var fresh = document.getElementById("sv-hidden-new");
+    var addBtn = document.getElementById("sv-hidden-add");
+    if (!box || !list || !fresh || !addBtn) return;
+    box.classList.add("is-hidden");
+    if (Svet.state.mode !== "живой" || !Svet.state.me) return;
+
+    function paint(words) {
+      list.innerHTML = "";
+      if (!words.length) {
+        list.appendChild(node("p", "sv-meta", "Скрытых слов пока нет."));
+        return;
+      }
+      words.forEach(function (word) {
+        var row = node("p", "lux-row lux-mt-2");
+        row.appendChild(node("span", "sv-meta", word));
+        var off = node("button", "lux-btn lux-btn--small", "Убрать");
+        off.type = "button";
+        off.setAttribute("aria-label", "Убрать слово «" + word + "» из скрытых");
+        off.addEventListener("click", function () {
+          off.disabled = true;
+          Svet.removeHiddenWord(word).then(function (answer) {
+            paint(answer.words || []);
+            say("Слово убрано: реплики с ним снова видны тебе.", "ok");
+          }).catch(function (error) {
+            off.disabled = false;
+            say(Svet.hintText(error), "bad");
+          });
+        });
+        row.appendChild(off);
+        list.appendChild(row);
+      });
+    }
+
+    Svet.hiddenWords().then(function (answer) {
+      paint(answer.words || []);
+      box.classList.remove("is-hidden");
+    }).catch(function () { /* без словаря блок молчит */ });
+
+    function submit() {
+      var word = fresh.value.trim();
+      if (!word) return say("Напиши слово, которое хочешь скрыть.", "bad");
+      addBtn.disabled = true;
+      Svet.addHiddenWord(word).then(function (answer) {
+        fresh.value = "";
+        paint(answer.words || []);
+        say("Слово скрыто: реплики с ним не будут показываться тебе.", "ok");
+      }).catch(function (error) {
+        say(Svet.hintText(error), "bad");
+      }).then(function () { addBtn.disabled = false; });
+    }
+    addBtn.addEventListener("click", submit);
+    fresh.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") { event.preventDefault(); submit(); }
+    });
+  }
+
   // Интересы человека: готовые пункты и своё название. Всё сохраняется через
   // адреса только для вошедших; гостю блок не показывается даже в демо-режиме.
   // Ответ об ошибке или успехе уходит в общую плашку `#sv-notice`, как и у
@@ -1344,6 +1405,7 @@
     cardBlock(state);
     likeCountBlock(state);
     postViewsBlock();
+    hiddenWordsBlock();
     interestsBlock();
     modeBlock(state);
     circleBlock();

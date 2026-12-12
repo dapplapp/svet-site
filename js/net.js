@@ -947,6 +947,24 @@ var Svet = (function () {
       return request("POST", "/users/" + encodeURIComponent(handle) + "/" + verb, {}).then(ok);
     },
 
+    // Мут без блокировки (9.175): тихий отказ, человек о нём не узнаёт.
+    mute: function (handle, on) {
+      var verb = on ? "mute" : "unmute";
+      return request("POST", "/users/" + encodeURIComponent(handle) + "/" + verb, {}).then(ok);
+    },
+
+    // Свои скрытые слова (9.175): список принадлежит одному человеку.
+    hiddenWords: function () {
+      if (state.mode !== "живой") return Promise.resolve({ words: [] });
+      return request("GET", "/me/hidden-words").then(ok);
+    },
+    addHiddenWord: function (word) {
+      return request("POST", "/me/hidden-words", { word: word }).then(ok);
+    },
+    removeHiddenWord: function (word) {
+      return request("DELETE", "/me/hidden-words", { word: word }).then(ok);
+    },
+
     // Закладки: сервер — правда, браузер — кэш. Первая фаза жила только в
     // браузере; после входа локальное молча переезжает на сервер.
     save: function (id) {

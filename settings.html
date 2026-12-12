@@ -111,6 +111,22 @@
         <p class="sv-meta" id="sv-post-views-windows"></p>
       </section>
 
+      <section class="lux-card lux-mt-3 is-hidden" id="sv-hidden-words"
+               aria-labelledby="sv-hidden-words-title">
+        <h2 id="sv-hidden-words-title">Скрытые слова</h2>
+        <p class="sv-meta">Реплики с этими словами не показываются тебе в разговорах
+          под кадрами. Другим читателям и автору кадра они видны как прежде:
+          слово прячет текст только у тебя. До сорока слов, каждое до 64 знаков.</p>
+        <div id="sv-hidden-list"></div>
+        <label class="lux-label lux-mt-2" for="sv-hidden-new">Новое слово</label>
+        <input class="lux-input" id="sv-hidden-new" type="text" maxlength="64"
+               autocomplete="off" placeholder="например, грубое слово">
+        <p class="lux-row lux-mt-2">
+          <button class="lux-btn lux-btn--small lux-btn--primary"
+                  id="sv-hidden-add" type="button">Добавить слово</button>
+        </p>
+      </section>
+
       <section class="lux-card lux-mt-3 is-hidden" id="sv-interest-box"
                aria-labelledby="sv-interest-title">
         <h2 id="sv-interest-title">Интересы</h2>

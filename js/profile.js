@@ -1023,6 +1023,29 @@
       flag.setAttribute("aria-label", "Пожаловаться на профиль @" + page.handle);
       flag.addEventListener("click", function () { reportProfile(page); });
       actions.appendChild(flag);
+      var muteBtn = node("button", "lux-btn",
+                         page.muted ? "Вернуть в ленту" : "Заглушить");
+      muteBtn.type = "button";
+      muteBtn.setAttribute("aria-pressed", page.muted ? "true" : "false");
+      muteBtn.setAttribute("aria-label",
+        (page.muted ? "Снять заглушение с профиля @" : "Заглушить профиль @")
+        + page.handle + ": кадры и истории не будут в твоей ленте");
+      muteBtn.addEventListener("click", function () {
+        muteBtn.disabled = true;
+        Svet.mute(page.handle, !page.muted).then(function (answer) {
+          muteBtn.disabled = false;
+          page.muted = !!answer.muted;
+          muteBtn.textContent = page.muted ? "Вернуть в ленту" : "Заглушить";
+          muteBtn.setAttribute("aria-pressed", page.muted ? "true" : "false");
+          say(page.muted
+            ? "Заглушён: его кадры и истории ушли из твоей ленты. Он не узнает."
+            : "Снова в твоей ленте.", "ok");
+        }).catch(function (error) {
+          muteBtn.disabled = false;
+          say(Svet.hintText(error), "bad");
+        });
+      });
+      actions.appendChild(muteBtn);
     }
     // Рукопожатия — дистанция доверия, а не подписки: показываем только своим,
     // гость граф не видит (маршрут закрыт для невошедших).
