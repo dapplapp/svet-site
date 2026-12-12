@@ -1365,30 +1365,37 @@
   }
 
   function load() {
-    if (loading || done) return Promise.resolve(null);
-    loading = true;
-    more.disabled = true;
-    more.textContent = "Минуточку...";
-    // Возвращаем цепочку: без этого `load().then(...)` после модераторского
-    // решения падает («undefined is not a promise»), а кадр уже снят — то есть
-    // интерфейс врёт о неудаче там, где всё получилось.
-    return Svet.feed(cursor, null, feedMode()).then(paint).catch(function (error) {
-      feed.setAttribute("aria-busy", "false");
-      // Ошибка первой загрузки — не пустая лента: скелетоны уходят, а на
-      // месте пустоты ошибка с повтором. Успешная пустота остаётся прежней.
-      if (!loaded && empty) {
-        feed.innerHTML = "";
-        var errorBox = document.getElementById("sv-feed-error");
-        var defaultBox = document.getElementById("sv-empty-default");
-        if (errorBox) errorBox.classList.remove("is-hidden");
-        if (defaultBox) defaultBox.classList.add("is-hidden");
-        empty.classList.remove("is-hidden");
-      }
-      say(Svet.hintText(error), "bad");
-    }).then(function () {
-      loading = false;
-      more.disabled = false;
-      more.textContent = "Показать ещё";
+    // До ответа сервера режим ещё «демо»: ранний скролл иначе нарисует
+    // заглушки, поставит `done` и закроет живую ленту до перезагрузки.
+    // Загрузка клиента обещания не роняет (на ошибке садится в демо), так
+    // что все вызовы — кнопка, повтор, скролл, старт — ждут одного ответа;
+    // флаги занятости и конца перепроверяются уже после ожидания.
+    return Svet.boot().then(function () {
+      if (loading || done) return null;
+      loading = true;
+      more.disabled = true;
+      more.textContent = "Минуточку...";
+      // Возвращаем цепочку: без этого `load().then(...)` после модераторского
+      // решения падает («undefined is not a promise»), а кадр уже снят — то есть
+      // интерфейс врёт о неудаче там, где всё получилось.
+      return Svet.feed(cursor, null, feedMode()).then(paint).catch(function (error) {
+        feed.setAttribute("aria-busy", "false");
+        // Ошибка первой загрузки — не пустая лента: скелетоны уходят, а на
+        // месте пустоты ошибка с повтором. Успешная пустота остаётся прежней.
+        if (!loaded && empty) {
+          feed.innerHTML = "";
+          var errorBox = document.getElementById("sv-feed-error");
+          var defaultBox = document.getElementById("sv-empty-default");
+          if (errorBox) errorBox.classList.remove("is-hidden");
+          if (defaultBox) defaultBox.classList.add("is-hidden");
+          empty.classList.remove("is-hidden");
+        }
+        say(Svet.hintText(error), "bad");
+      }).then(function () {
+        loading = false;
+        more.disabled = false;
+        more.textContent = "Показать ещё";
+      });
     });
   }
 

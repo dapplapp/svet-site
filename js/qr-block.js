@@ -33,7 +33,11 @@
       }
       draw(free.code || free);
     }).catch(function () {
-      note.textContent = "Код пока недоступен — зайди после первого входа.";
+      // Вошедший человек ошибку обязан видеть: секция стартовала скрытой, и
+      // текст внутри скрытой карточки читается как «ошибки нет».
+      box.classList.remove("is-hidden");
+      print.disabled = true;
+      note.textContent = "Код пока недоступен — попробуй чуть позже.";
     });
   }
 
@@ -43,30 +47,29 @@
 
 // QR своего профиля: ссылка на страницу человека, а не код приглашения.
 // Ведёт на тот же адрес, что открывает профиль из ленты (`profile.html?k=`).
+// Ник берётся из ответа загрузки клиента: второй запрос мимо неё ловил ту же
+// гонку старта, что уже закрыта у блока кода выше, а ошибка без открытия
+// карточки читалась как «ошибки нет».
 (function () {
   "use strict";
   var box = document.getElementById("sv-my-profile-qr");
   var svg = document.getElementById("sv-my-profile-svg");
   var note = document.getElementById("sv-my-profile-note");
   if (!box || !svg || !note) return;
-  fetch("/api/v1/me", { credentials: "same-origin" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) {
-      var handle = data && data.user && data.user.handle;
-      if (!handle) {
-        note.textContent = "Войди, и здесь появится QR твоего профиля.";
-        return;
-      }
-      box.classList.remove("is-hidden");
-      var url = window.location.origin + "/profile.html?k=" +
-        encodeURIComponent(handle);
-      var qr = qrcode(0, "M");
-      qr.addData(url);
-      qr.make();
-      svg.innerHTML = qr.createSvgTag(4, 2);
-      note.textContent = url;
-    })
-    .catch(function () {
-      note.textContent = "Адрес профиля пока недоступен.";
-    });
+  Svet.boot().then(function () {
+    var me = Svet.state.me;
+    var handle = me && me.handle;
+    if (!handle) return;
+    box.classList.remove("is-hidden");
+    var url = window.location.origin + "/profile.html?k=" +
+      encodeURIComponent(handle);
+    var qr = qrcode(0, "M");
+    qr.addData(url);
+    qr.make();
+    svg.innerHTML = qr.createSvgTag(4, 2);
+    note.textContent = url;
+  }).catch(function () {
+    box.classList.remove("is-hidden");
+    note.textContent = "Адрес профиля пока недоступен.";
+  });
 })();

@@ -1080,6 +1080,15 @@
     box.classList.remove("is-hidden");
   }
 
+  // Три снимка владельца едут одним запросом: петля, плотность и доступы
+  // читают один ответ, и соседняя карточка не обязана знать, что снимок уже
+  // спрошен. Кабинет живёт одной загрузкой страницы — между входами кэша нет.
+  var statsAnswer = null;
+  function loadStats() {
+    if (!statsAnswer) statsAnswer = Svet.stats();
+    return statsAnswer;
+  }
+
   // Плотность закрытого клуба: чем измерять петлю вместо недостижимой цели.
   // Блок показывается тогда и только тогда, когда сервер прислал ключ «петля»,
   // то есть когда у человека есть грант владельца. Решать это по роли нельзя:
@@ -1088,9 +1097,10 @@
   function pulseBlock() {
     var box = document.getElementById("sv-pulse");
     var list = document.getElementById("sv-pulse-list");
+    if (!box || !list) { return; }
     box.classList.add("is-hidden");
     if (Svet.state.mode !== "живой") { return; }
-    Svet.stats().then(function (answer) {
+    loadStats().then(function (answer) {
       var pulse = answer && answer["петля"];
       if (!pulse) { return; }   // ключа нет — права нет: молчим, а не нули показываем
       list.innerHTML = "";
@@ -1246,9 +1256,10 @@
   function densityBlock() {
     var box = document.getElementById("sv-density");
     var list = document.getElementById("sv-density-list");
+    if (!box || !list) { return; }
     box.classList.add("is-hidden");
     if (Svet.state.mode !== "живой") { return; }
-    Svet.stats().then(function (answer) {
+    loadStats().then(function (answer) {
       var density = answer && answer["плотность"];
       if (!density) { return; }  // ключа нет — права нет: молчим, а не нули показываем
       list.innerHTML = "";
@@ -1324,9 +1335,10 @@
   function accessBlock() {
     var box = document.getElementById("sv-access");
     var list = document.getElementById("sv-access-list");
+    if (!box || !list) { return; }
     box.classList.add("is-hidden");
     if (Svet.state.mode !== "живой") { return; }
-    Svet.stats().then(function (answer) {
+    loadStats().then(function (answer) {
       var access = answer && answer["доступы"];
       if (!access) { return; }  // ключа нет — права нет: молчим, а не нули показываем
       list.innerHTML = "";
@@ -1356,7 +1368,8 @@
       if (!days.length) {
         line("По дням пока пусто: обращений ещё не было.");
       } else {
-        line("По дням, свежие сверху:");
+        line("По дням, свежие сверху (окно — " + access["окно_суток"] +
+             " суток):");
         days.forEach(function (row) {
           line(row["day"] + " — " + row["доступов"] + " " +
                Svet.plural(row["доступов"], "обращение", "обращения", "обращений") +
