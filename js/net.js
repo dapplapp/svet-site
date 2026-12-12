@@ -942,6 +942,14 @@ var Svet = (function () {
       return request("GET", "/search/frames?q=" + encodeURIComponent(word)).then(ok);
     },
 
+    // Кадры одного места текстом автора (9.186): предикат ленты и тега.
+    byPlace: function (place) {
+      if (state.mode !== "живой") return Promise.resolve({ items: [] });
+      var clean = String(place || "").trim();
+      if (clean.length < 2) return Promise.resolve({ items: [] });
+      return request("GET", "/place/" + encodeURIComponent(clean)).then(ok);
+    },
+
     // Поиск людей по интересу — только внутри клуба: сервер требует вход и
     // отдаёт живых авторов с активным распространением. Гостевая витрина
     // здесь не участвует — она не знает ни интересов, ни этого адреса.

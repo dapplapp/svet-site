@@ -1042,6 +1042,12 @@
     name.href = profileLink(item.handle);
     who.appendChild(name);
     who.appendChild(node("span", "sv-meta", item.display_name));
+    if (item.place) {
+      // Место текстом автора (9.186): подпись ведёт на выдачу того же места.
+      var placeLink = node("a", "sv-meta", item.place);
+      placeLink.href = "search.html?place=" + encodeURIComponent(item.place);
+      who.appendChild(placeLink);
+    }
     if (window.SvetUI) {
       var status = SvetUI.statusMark(item);
       if (status) name.appendChild(status);

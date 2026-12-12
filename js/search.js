@@ -211,6 +211,28 @@
     });
   }
 
+  // Место из карточки (9.186): текст автора ведёт на серверную выдачу
+  // того же места, а не на фильтр загруженной страницы.
+  function runPlace(place) {
+    peopleList.innerHTML = "";
+    framesList.innerHTML = "";
+    start.classList.add("is-hidden");
+    if (Svet.state.mode !== "живой") {
+      none.classList.remove("is-hidden");
+      say("Кадры по месту показываются на живой площадке: сервер не запущен.", "bad");
+      return Promise.resolve(null);
+    }
+    return Svet.byPlace(place).then(function (answer) {
+      var rows = (answer && answer.items) || [];
+      rows.forEach(function (item) { framesList.appendChild(frameCard(item)); });
+      people.classList.add("is-hidden");
+      frames.classList.toggle("is-hidden", !rows.length);
+      none.classList.toggle("is-hidden", !!rows.length);
+    }).catch(function (error) {
+      say(Svet.hintText(error), "bad");
+    });
+  }
+
   function run(q) {
     var word = (q || "").trim();
     var interest = (interestField.value || "").trim();
@@ -274,7 +296,16 @@
     }
     // Ссылка тега из подписи приводит сюда с готовым запросом.
     var asked = "";
-    try { asked = new URLSearchParams(window.location.search).get("q") || ""; } catch (e) {}
+    var place = "";
+    try {
+      var params = new URLSearchParams(window.location.search);
+      asked = params.get("q") || "";
+      place = params.get("place") || "";
+    } catch (e) {}
+    if (place) {
+      field.value = place;
+      return runPlace(place).then(function () { return paintDirectory(); });
+    }
     if (asked) {
       field.value = asked;
       return run(asked).then(function () { return paintDirectory(); });
