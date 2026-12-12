@@ -196,7 +196,7 @@
 
   function appendMentionText(parent, text) {
     var s = String(text || "");
-    var re = /@([a-z0-9а-я_.]{3,32})/ig;
+    var re = /@([a-z0-9а-я_.]{3,32})|#([^\d\W][\w]{1,31})/ig;
     var last = 0;
     var m;
     while ((m = re.exec(s))) {
@@ -204,8 +204,14 @@
       var before = start > 0 ? s.charAt(start - 1) : "";
       if (isHandleChar(before)) continue;
       if (start > last) parent.appendChild(document.createTextNode(s.slice(last, start)));
-      var a = node("a", "sv-mention", "@" + m[1]);
-      a.href = profileLink(m[1]);
+      var a;
+      if (m[2]) {
+        a = node("a", "sv-mention", "#" + m[2]);
+        a.href = "search.html?q=" + encodeURIComponent("#" + m[2]);
+      } else {
+        a = node("a", "sv-mention", "@" + m[1]);
+        a.href = profileLink(m[1]);
+      }
       parent.appendChild(a);
       last = start + m[0].length;
     }

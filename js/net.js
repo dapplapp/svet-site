@@ -923,6 +923,14 @@ var Svet = (function () {
       return request("GET", path).then(ok);
     },
 
+    // Кадры по тегу подписи (9.176): серверный индекс, предикат общей ленты.
+    byTag: function (tag) {
+      if (state.mode !== "живой") return Promise.resolve({ items: [] });
+      var clean = String(tag || "").replace(/^#+/, "");
+      if (!clean) return Promise.resolve({ items: [] });
+      return request("GET", "/tags/" + encodeURIComponent(clean)).then(ok);
+    },
+
     // Поиск людей по интересу — только внутри клуба: сервер требует вход и
     // отдаёт живых авторов с активным распространением. Гостевая витрина
     // здесь не участвует — она не знает ни интересов, ни этого адреса.

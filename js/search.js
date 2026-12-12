@@ -188,9 +188,33 @@
     });
   }
 
+  // Тег из подписи (9.176): запрос с решёткой уходит на серверный индекс,
+  // а не фильтрует первую страницу ленты в браузере.
+  function runTag(word) {
+    peopleList.innerHTML = "";
+    framesList.innerHTML = "";
+    start.classList.add("is-hidden");
+    if (Svet.state.mode !== "живой") {
+      none.classList.remove("is-hidden");
+      say("Поиск по тегу работает на живой площадке: сервер не запущен.", "bad");
+      return Promise.resolve(null);
+    }
+    remember(word);
+    return Svet.byTag(word).then(function (answer) {
+      var rows = (answer && answer.items) || [];
+      rows.forEach(function (item) { framesList.appendChild(frameCard(item)); });
+      people.classList.add("is-hidden");
+      frames.classList.toggle("is-hidden", !rows.length);
+      none.classList.toggle("is-hidden", !!rows.length);
+    }).catch(function (error) {
+      say(Svet.hintText(error), "bad");
+    });
+  }
+
   function run(q) {
     var word = (q || "").trim();
     var interest = (interestField.value || "").trim();
+    if (word.charAt(0) === "#") return runTag(word);
     if (word.length < 2 && interest.length < 2) {
       directory.classList.toggle("is-hidden", !directoryList.children.length);
       showBeginning();
@@ -251,6 +275,13 @@
     if (state.me) {
       who.textContent = "@" + state.me.handle;
       who.href = profileLink(state.me.handle);
+    }
+    // Ссылка тега из подписи приводит сюда с готовым запросом.
+    var asked = "";
+    try { asked = new URLSearchParams(window.location.search).get("q") || ""; } catch (e) {}
+    if (asked) {
+      field.value = asked;
+      return run(asked).then(function () { return paintDirectory(); });
     }
     return paintDirectory();
   }).then(function (found) {
