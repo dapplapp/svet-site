@@ -88,6 +88,7 @@
 </head>
 <body>
   <a class="sv-skip" href="#sv-main">К содержанию</a>
+  <div class="lx-progress" aria-hidden="true"></div>
 
   <header class="lx-nav">
     <a href="#hero" class="lx-logo"><img src="img/logo.svg" alt="Свет — логотип" width="28" height="28"><span>Свет</span></a>
@@ -107,25 +108,34 @@
   <main id="sv-main">
     <!-- ЛИЦО: живая лента, а не текст о подборе (docs/24, решение №36) -->
     <section id="hero" class="lx-wrap lx-face">
-      <h1 data-rv>Кадры, которые<br>случились на самом деле.</h1>
+      <svg class="lx-hero-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="currentColor" stroke-linecap="round">
+          <circle cx="100" cy="100" r="72" stroke-opacity="0.16" stroke-width="1"/>
+          <circle cx="100" cy="100" r="48" stroke-opacity="0.22" stroke-width="0.8"/>
+          <line x1="100" y1="28" x2="100" y2="172" stroke-opacity="0.10" stroke-width="0.8"/>
+          <line x1="28" y1="100" x2="172" y2="100" stroke-opacity="0.07" stroke-width="0.6"/>
+        </g>
+        <circle cx="100" cy="70" r="3" fill="var(--lux-accent)"/>
+      </svg>
+      <h1 data-rv>Кадры, которые случились на самом деле.</h1>
       <p class="lx-face-lead" data-rv>Открытая сеть живых кадров.
         Смотреть ленту можно без входа. Профиль и первый кадр — без кода;
         код открывает закрытый клуб.</p>
       <p class="form-alt" data-rv>18+. Только живые фото с реальных съёмок.</p>
+      <div class="lux-row lux-mt-3" data-rv>
+        <a href="login.html?signup=1" class="lux-btn lux-btn--primary">Начать без кода</a>
+        <a href="stream.html?demo=1" class="lx-quiet-link">Посмотреть без регистрации</a>
+      </div>
       <div class="lx-peek" id="lx-peek" aria-label="Стена живых кадров" data-rv></div>
       <p class="lx-peek-note" id="lx-peek-note" hidden></p>
       <noscript><p class="lx-peek-note">Камеры и лента работают только с включённым JavaScript:
         на странице правил всё описано словами.</p></noscript>
       <div class="lx-stats" data-rv>
-        <div class="lx-stat"><b>1</b><span>лента на всех — без алгоритма подбора</span></div>
-        <div class="lx-stat"><b data-count="24" data-suffix="ч">24ч</b><span>живёт история, а потом честно уходит</span></div>
-        <div class="lx-stat"><b data-count="6">6</b><span>отдельных согласий — каждое отзывается</span></div>
-        <div class="lx-stat"><b>20-30%</b><span>комиссия только за услуги агентства</span></div>
-        <div class="lx-stat"><b data-count="0">0</b><span>штрафов и давления</span></div>
-      </div>
-      <div class="lux-row lux-mt-3" data-rv>
-        <a href="login.html?signup=1" class="lux-btn lux-btn--primary">Начать без кода</a>
-        <a href="stream.html?demo=1" class="lx-quiet-link">Посмотреть без регистрации</a>
+        <div class="lx-stat"><span class="lx-ico lx-ico--sm" data-icon="camera" aria-hidden="true"></span><b>1</b><span>лента на всех — без алгоритма подбора</span></div>
+        <div class="lx-stat"><span class="lx-ico lx-ico--sm" data-icon="clock" aria-hidden="true"></span><b data-count="24" data-suffix="ч">24ч</b><span>живёт история, а потом честно уходит</span></div>
+        <div class="lx-stat"><span class="lx-ico lx-ico--sm" data-icon="shield" aria-hidden="true"></span><b data-count="6">6</b><span>отдельных согласий — каждое отзывается</span></div>
+        <div class="lx-stat"><span class="lx-ico lx-ico--sm" data-icon="arrow" aria-hidden="true"></span><b>20-30%</b><span>комиссия только за услуги агентства</span></div>
+        <div class="lx-stat"><span class="lx-ico lx-ico--sm" data-icon="heart" aria-hidden="true"></span><b data-count="0">0</b><span>штрафов и давления</span></div>
       </div>
     </section>
 
@@ -137,8 +147,8 @@
         <div class="lx-feat"><span class="lx-ico" data-icon="person" aria-hidden="true"></span><div><h3>Профиль без кода</h3><p>Без кода приглашения: ник и пароль — и первый кадр уже твой.</p></div></div>
         <div class="lx-feat"><span class="lx-ico" data-icon="check" aria-hidden="true"></span><div><h3>Только живые люди</h3><p>Здесь только живые люди: настоящие съёмки, без сгенерированных лиц и профилей.</p></div></div>
         <div class="lx-feat"><span class="lx-ico" data-icon="image" aria-hidden="true"></span><div><h3>Привычная лента</h3><p>Кадры и альбомы, истории на сутки, поиск людей, комментарии и ответы.</p></div></div>
-        <div class="lx-feat"><span class="lx-ico" data-icon="eye" aria-hidden="true"></span><div><h3>Твои права и данные</h3><p>Видно, кто читал анкету; доступ закрываешь сама; свой кадр убираешь ты.</p></div></div>
-        <div class="lx-feat"><span class="lx-ico" data-icon="send" aria-hidden="true"></span><div><h3>Деньги — напрямую</h3><p>Гонорар — целиком модели; агентству — только плата за свои услуги, штрафов нет.</p></div></div>
+        <div class="lx-feat"><span class="lx-ico" data-icon="shield" aria-hidden="true"></span><div><h3>Твои права и данные</h3><p>Видно, кто читал анкету; доступ закрываешь сама; свой кадр убираешь ты.</p></div></div>
+        <div class="lx-feat"><span class="lx-ico" data-icon="arrow" aria-hidden="true"></span><div><h3>Деньги — напрямую</h3><p>Гонорар — целиком модели; агентству — только плата за свои услуги, штрафов нет.</p></div></div>
       </div>
     </div></section>
 
@@ -162,8 +172,8 @@
       <h2 data-rv>Внутри — по желанию</h2>
       <div class="lx-feats lux-mt-3" data-rv>
         <div class="lx-feat"><span class="lx-ico" data-icon="image" aria-hidden="true"></span><div><h3>Кадры и альбомы</h3><p>До десяти кадров одной публикацией, с подписью автора.</p></div></div>
-        <div class="lx-feat"><span class="lx-ico" data-icon="play" aria-hidden="true"></span><div><h3>Истории на сутки</h3><p>Для автора и подписчиков; потом честно уходят.</p></div></div>
-        <div class="lx-feat"><span class="lx-ico" data-icon="refresh" aria-hidden="true"></span><div><h3>Год назад</h3><p>Только твои кадры прошлых дней.</p></div></div>
+        <div class="lx-feat"><span class="lx-ico" data-icon="clock" aria-hidden="true"></span><div><h3>Истории на сутки</h3><p>Для автора и подписчиков; потом честно уходят.</p></div></div>
+        <div class="lx-feat"><span class="lx-ico" data-icon="history" aria-hidden="true"></span><div><h3>Год назад</h3><p>Только твои кадры прошлых дней.</p></div></div>
         <div class="lx-feat"><span class="lx-ico" data-icon="person" aria-hidden="true"></span><div><h3>Поиск людей</h3><p>По нику и имени — без алгоритма подбора.</p></div></div>
       </div>
       <div id="agencies" class="lx-agencies">
@@ -172,7 +182,7 @@
         <div class="lx-feats lux-mt-2" data-rv>
           <div class="lx-feat"><span class="lx-ico" data-icon="sliders" aria-hidden="true"></span><div><h3>Режим включаешь сам</h3><p>Открывает только твои брифы и анкеты — чужие данные никогда.</p></div></div>
           <div class="lx-feat"><span class="lx-ico" data-icon="check" aria-hidden="true"></span><div><h3>Ростер по подтверждению</h3><p>Модель попадает в ростер только после её галочки.</p></div></div>
-          <div class="lx-feat"><span class="lx-ico" data-icon="send" aria-hidden="true"></span><div><h3>Деньги — напрямую</h3><p>Гонорар платит клиент модели; агентству — только за услуги.</p></div></div>
+          <div class="lx-feat"><span class="lx-ico" data-icon="arrow" aria-hidden="true"></span><div><h3>Деньги — напрямую</h3><p>Гонорар платит клиент модели; агентству — только за услуги.</p></div></div>
         </div>
         <p class="form-alt lux-mt-2" data-rv><a href="agents.html">Витрина агентств</a> — без имён моделей, только счётчики и рейтинг.</p>
       </div>
@@ -188,14 +198,14 @@
       <div class="lx-flow lux-mt-3" data-rv aria-label="Деньги идут напрямую">
         <span class="lx-flow-chip"><span class="lx-ico lx-ico--sm" data-icon="users" aria-hidden="true"></span>Клиент платит</span>
         <span class="arr" aria-hidden="true">→</span>
-        <span class="lx-flow-chip"><span class="lx-ico lx-ico--sm" data-icon="send" aria-hidden="true"></span>Модели — напрямую и целиком</span>
+        <span class="lx-flow-chip"><span class="lx-ico lx-ico--sm" data-icon="arrow" aria-hidden="true"></span>Модели — напрямую и целиком</span>
         <span class="arr" aria-hidden="true">→</span>
         <span class="lx-flow-chip"><span class="lx-ico lx-ico--sm" data-icon="check" aria-hidden="true"></span>Агентству 20-30% — только за услуги</span>
       </div>
       <div class="lx-grid lux-mt-3" data-rv>
         <div class="lux-card"><span class="lx-ico" data-icon="eye" aria-hidden="true"></span><h3>Кто читал анкету</h3><p class="lux-muted">Каждый доступ по твоему подтверждению виден в журнале.</p></div>
         <div class="lux-card"><span class="lx-ico" data-icon="sliders" aria-hidden="true"></span><h3>Доступ закрываешь сама</h3><p class="lux-muted">Агентство видит отмеченные тобой поля; кнопка закрывает доступ сразу.</p></div>
-        <div class="lux-card"><span class="lx-ico" data-icon="check" aria-hidden="true"></span><h3>Шесть согласий</h3><p class="lux-muted">Каждое отзываешь в кабинете. Без фото, данных или возраста кадр не выйдет.</p></div>
+        <div class="lux-card"><span class="lx-ico" data-icon="shield" aria-hidden="true"></span><h3>Шесть согласий</h3><p class="lux-muted">Каждое отзываешь в кабинете. Без фото, данных или возраста кадр не выйдет.</p></div>
         <div class="lux-card"><span class="lx-ico" data-icon="x" aria-hidden="true"></span><h3>Кадр убираешь ты</h3><p class="lux-muted">Свой кадр — без жалобы и без модератора.</p></div>
         <div class="lux-card"><span class="lx-ico" data-icon="archive" aria-hidden="true"></span><h3>Копия всех твоих данных</h3><p class="lux-muted">Одной кнопкой файлом: без пароля и токенов сеансов.</p></div>
       </div>
@@ -206,9 +216,9 @@
     <section id="clients" class="lx-sec"><div class="lx-wrap">
       <h2 data-rv>Для тех, кто ищет людей</h2>
       <div class="lux-mt-3" data-rv>
-        <div class="lx-service"><h3>Подбор людей</h3><span class="price">по брифу</span><p>Подбор и координация по задаче — состав фиксирует договор.</p></div>
-        <div class="lx-service"><h3>Организация съёмки</h3><span class="price">по смете</span><p>Люди, место и продюсирование съёмки.</p></div>
-        <div class="lx-service"><h3>Контент и кросс-маркетинг</h3><span class="price">по задаче</span><p>Совместные кампании — с согласия всех участников.</p></div>
+        <div class="lx-service"><span class="lx-ico lx-ico--sm" data-icon="users" aria-hidden="true"></span><h3>Подбор людей</h3><span class="price">по брифу</span><p>Подбор и координация по задаче — состав фиксирует договор.</p></div>
+        <div class="lx-service"><span class="lx-ico lx-ico--sm" data-icon="camera" aria-hidden="true"></span><h3>Организация съёмки</h3><span class="price">по смете</span><p>Люди, место и продюсирование съёмки.</p></div>
+        <div class="lx-service"><span class="lx-ico lx-ico--sm" data-icon="star" aria-hidden="true"></span><h3>Контент и кросс-маркетинг</h3><span class="price">по задаче</span><p>Совместные кампании — с согласия всех участников.</p></div>
       </div>
       <p class="form-alt lux-mt-3" data-rv>Гонорар — напрямую модели; агентству 20-30% за услуги. Цены — в <a href="#pricing">прайсе ниже</a>.</p>
       <div class="lux-row lux-mt-2" data-rv><a href="#forms" class="lux-btn lux-btn--primary">Заполнить бриф</a></div>
@@ -217,16 +227,16 @@
     <!-- ПРАЙС -->
     <section id="pricing" class="lx-sec"><div class="lx-wrap">
       <h2 data-rv>Расценки на<br>услуги агентства</h2>
-      <p class="lead" data-rv>Гонорар модели клиент платит ей напрямую и целиком; ниже — только плата за услуги агентства.</p>
+      <p class="lead" data-rv>Гонорар модели — напрямую и целиком; ниже — только плата за услуги агентства.</p>
       <div class="lx-price lux-mt-3" data-rv>
-        <div class="lux-card"><h3>Услуги агентства</h3><ul class="lx-plain">
+        <div class="lux-card"><span class="lx-ico" data-icon="sliders" aria-hidden="true"></span><h3>Услуги агентства</h3><ul class="lx-plain">
           <li><span>Комиссия агентства</span><strong>20-30%</strong></li>
           <li><span>Тестовая съёмка (TFP)</span><strong>бесплатно</strong></li>
           <li><span>Личный бренд</span><strong>включено</strong></li>
           <li><span>Штрафы</span><strong>нет</strong></li>
           <li><span>Гонорар модели</span><strong>напрямую, целиком</strong></li>
         </ul></div>
-        <div class="lux-card"><h3>Для заказчиков съёмки</h3><ul class="lx-plain">
+        <div class="lux-card"><span class="lx-ico" data-icon="users" aria-hidden="true"></span><h3>Для заказчиков съёмки</h3><ul class="lx-plain">
           <li><span>Подбор 3 моделей</span><strong>от 5 000 ₽</strong></li>
           <li><span>Подбор 5 + кастинг</span><strong>от 10 000 ₽</strong></li>
           <li><span>Подбор 10 + координация</span><strong>от 20 000 ₽</strong></li>
@@ -244,7 +254,7 @@
     <section id="birzha" class="lx-sec"><div class="lx-wrap">
       <p class="mono-label" data-rv>Биржа · возможность внутри ленты</p>
       <h2 data-rv>Расти на чужой аудитории.<br>Честно.</h2>
-      <p class="lead" data-rv>На площадке работают лента, приглашения и сделки; механики ниже — часть в боте. Баллы начисляются вручную, обмен пока не открыт.</p>
+      <p class="lead" data-rv>Лента, приглашения и сделки — на площадке; механики ниже — часть в боте. Баллы начисляются вручную.</p>
       <div class="vb-tabs" data-rv role="tablist" aria-label="Механики биржи">
         <button class="vb-tab is-active" data-vb-tab="duet" role="tab" aria-selected="true" id="vb-tab-duet" aria-controls="vb-panel-duet" tabindex="0">Дуэт недели</button>
         <button class="vb-tab" data-vb-tab="challenge" role="tab" aria-selected="false" id="vb-tab-challenge" aria-controls="vb-panel-challenge" tabindex="-1">Челлендж #СветКадр</button>
@@ -288,23 +298,24 @@
     <section id="faq" class="lx-sec"><div class="lx-wrap">
       <h2 data-rv>Частые вопросы</h2>
       <div class="lux-mt-3" data-rv>
-        <details class="lx-faq"><summary>Что такое Свет?</summary><p>Открытая сеть для тех, кто публикует живые фото. Только реальные съёмки, без выдуманных профилей.</p></details>
-        <details class="lx-faq"><summary>Что такое самозанятость?</summary><p>Налог на профессиональный доход: 6% с юрлиц и ИП, 4% с физлиц. Регистрация бесплатная, деклараций нет.</p></details>
-        <details class="lx-faq"><summary>Кто может быть в сети?</summary><p>Любой человек от 18 лет с живыми кадрами. Рост, параметры и опыт не требуются.</p></details>
-        <details class="lx-faq"><summary>Как попасть в клуб?</summary><p>Профиль открыт сразу. Клуб — по коду приглашения; один живой кадр и слово поручителя открывают биржу и агентство.</p></details>
-        <details class="lx-faq"><summary>Что можно публиковать?</summary><p>Только живые фото с реальных съёмок — нигде: ни в ленте, ни в историях, ни в анкетах.</p></details>
-        <details class="lx-faq"><summary>Сколько можно заработать?</summary><p>Зависит от спроса и умения, а не от обещания площадки. Клиент платит напрямую исполнителю, агентству — 20-30% за услуги.</p></details>
-        <details class="lx-faq"><summary>Как оплачивается съёмка?</summary><p>Клиент платит гонорар модели напрямую, модель выдаёт чек. Агентство получает только плату за свои услуги.</p></details>
-        <details class="lx-faq"><summary>Что такое кросс-маркетинг?</summary><p>Совместная кампания бренда и модели: бренд получает аудиторию, модель — гонорар и опыт. Без обещаний результата.</p></details>
+        <details class="lx-faq"><summary><span class="lx-faq-ico" data-icon="camera" aria-hidden="true"></span>Что такое Свет?</summary><p>Открытая сеть для тех, кто публикует живые фото. Только реальные съёмки, без выдуманных профилей.</p></details>
+        <details class="lx-faq"><summary><span class="lx-faq-ico" data-icon="archive" aria-hidden="true"></span>Что такое самозанятость?</summary><p>Налог на профессиональный доход: 6% с юрлиц и ИП, 4% с физлиц. Регистрация бесплатная, деклараций нет.</p></details>
+        <details class="lx-faq"><summary><span class="lx-faq-ico" data-icon="person" aria-hidden="true"></span>Кто может быть в сети?</summary><p>Любой человек от 18 лет с живыми кадрами. Рост, параметры и опыт не требуются.</p></details>
+        <details class="lx-faq"><summary><span class="lx-faq-ico" data-icon="users" aria-hidden="true"></span>Как попасть в клуб?</summary><p>Профиль открыт сразу. Клуб — по коду приглашения; один живой кадр и слово поручителя открывают биржу и агентство.</p></details>
+        <details class="lx-faq"><summary><span class="lx-faq-ico" data-icon="image" aria-hidden="true"></span>Что можно публиковать?</summary><p>Только живые фото с реальных съёмок — нигде: ни в ленте, ни в историях, ни в анкетах.</p></details>
+        <details class="lx-faq"><summary><span class="lx-faq-ico" data-icon="arrow" aria-hidden="true"></span>Сколько можно заработать?</summary><p>Зависит от спроса и умения, а не от обещания площадки. Клиент платит напрямую исполнителю, агентству — 20-30% за услуги.</p></details>
+        <details class="lx-faq"><summary><span class="lx-faq-ico" data-icon="check" aria-hidden="true"></span>Как оплачивается съёмка?</summary><p>Клиент платит гонорар модели напрямую, модель выдаёт чек. Агентство получает только плату за свои услуги.</p></details>
+        <details class="lx-faq"><summary><span class="lx-faq-ico" data-icon="star" aria-hidden="true"></span>Что такое кросс-маркетинг?</summary><p>Совместная кампания бренда и модели: бренд получает аудиторию, модель — гонорар и опыт. Без обещаний результата.</p></details>
       </div>
     </div></section>
 
     <!-- ЗАЯВКА -->
     <section id="forms" class="lx-sec"><div class="lx-wrap">
       <h2 data-rv>Оставь заявку</h2>
-      <p class="lead" data-rv>Анкета и бриф — для дополнительных возможностей: заявка уходит владельцу на наш сервер.</p>
+      <p class="lead" data-rv>Заявка уходит владельцу на наш сервер.</p>
       <div class="lx-forms lux-mt-3" data-rv>
         <form id="sv-form-model" novalidate>
+          <span class="lx-ico" data-icon="person" aria-hidden="true"></span>
           <h3>Анкета человека</h3>
           <p class="form-alt">Заполни, если хочешь вести анкету внутри сети. Ответа
             на конкретный срок не обещаем: заявку увидит владелец.</p>
@@ -331,6 +342,7 @@
           <p class="form-alt" id="sv-form-model-note" role="status" aria-live="polite"></p>
         </form>
         <form id="sv-form-brief" novalidate>
+          <span class="lx-ico" data-icon="send" aria-hidden="true"></span>
           <h3>Бриф для проекта</h3>
           <p class="form-alt">Расскажи, что нужно сделать. Состав и цена услуги
             фиксируются в договоре, а не в этой форме.</p>

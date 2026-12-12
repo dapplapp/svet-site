@@ -70,8 +70,20 @@
       note.textContent = text;
       note.hidden = false;
     }
+    // Пока живых кадров нет, стена — честная графика (класс в стилях):
+    // тёплый монохром и кольца знака, ни одного поддельного кадра.
+    function artWall() {
+      wall.innerHTML = "";
+      for (var j = 0; j < 6; j++) {
+        var t = document.createElement("div");
+        t.className = "lx-tile lx-tile--art";
+        t.setAttribute("aria-hidden", "true");
+        wall.appendChild(t);
+      }
+    }
     if (typeof fetch !== "function") {
-      say("Открытая лента включится, когда площадка заработает. А пока — демо без регистрации по кнопке ниже.");
+      artWall();
+      say("Открытая лента включится, когда площадка заработает. А пока — демо без регистрации по кнопке выше.");
       return;
     }
     for (var i = 0; i < 6; i++) {
@@ -89,6 +101,7 @@
         wall.innerHTML = "";
         var items = (data && data.items) || [];
         if (!items.length) {
+          artWall();
           say("Кадров пока нет: стена наполнится вместе с первыми съёмками.");
           return;
         }
@@ -106,17 +119,40 @@
           var likes = document.createElement("i");
           likes.textContent = String(item.likes);
           meta.appendChild(likes);
+          var likesWord = document.createElement("span");
+          likesWord.className = "lux-visually-hidden";
+          likesWord.textContent = " лайков";
+          meta.appendChild(likesWord);
           tile.appendChild(img);
           tile.appendChild(meta);
           wall.appendChild(tile);
         });
       })
       .catch(function () {
-        wall.innerHTML = "";
-        say("Открытая лента включится, когда площадка заработает. А пока — демо без регистрации по кнопке ниже.");
+        artWall();
+        say("Открытая лента включится, когда площадка заработает. А пока — демо без регистрации по кнопке выше.");
       });
   }
   peekWall();
+
+  // Полоса чтения: доля пройденной страницы состоянием, без перехода.
+  var progress = document.querySelector(".lx-progress");
+  if (progress) {
+    var ticking = false;
+    var drawProgress = function () {
+      ticking = false;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var ratio = max > 0 ? window.scrollY / max : 0;
+      progress.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    };
+    window.addEventListener("scroll", function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(drawProgress);
+      }
+    }, { passive: true });
+    drawProgress();
+  }
 
   // Табы биржи.
   var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-vb-tab]"));

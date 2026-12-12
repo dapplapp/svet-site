@@ -19,32 +19,60 @@ section{scroll-margin-top:72px}
 .lx-plain{list-style:none;margin:12px 0 0;padding:0}
 /* Hero */
 /* Лицо: compact-заголовок + стена живых кадров */
-.lx-face{padding-top:18px}
-.lx-face h1{font-family:var(--lux-font-display);font-size:clamp(1.9rem,4.2vw + .7rem,2.9rem);line-height:1.04;letter-spacing:-0.02em;text-wrap:balance;margin:0 0 8px}
+.lx-face{padding-top:18px;padding-bottom:var(--lux-s3);position:relative;overflow:hidden}
+/* Знак площадки крупно и тихо: монохромные кольца диафрагмы за текстом
+   лица (прецедент — водяной знак подвала). Акцент — одна точка знака,
+   как в самом знаке; остальное — нейтральные нити, не декор цветом. */
+.lx-hero-art{position:absolute;top:-96px;right:-132px;width:540px;height:540px;pointer-events:none;z-index:0;color:var(--lux-ink)}
+.lx-face>*{position:relative;z-index:1}
+.lx-hero-art{position:absolute;z-index:0}
+.lx-face h1{font-family:var(--lux-font-display);font-size:var(--lux-t-hero);line-height:var(--lux-lh-heading);letter-spacing:-0.02em;text-wrap:balance;margin:0 0 8px}
 .lx-face-lead{color:var(--lux-muted);line-height:1.55;max-width:var(--lux-measure);margin:0 0 14px;text-wrap:pretty}
 /* Стена кадров: подпись видна всегда (пилюля с ником в углу кадра) — визуал
    несёт имя, а текст страницы молчит. Три столбца, как в ленте. */
 .lx-peek{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .lx-tile{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;border-radius:var(--lux-r-lg);background:var(--lux-card);text-decoration:none;color:inherit}
-.lx-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--lux-ease)}
+.lx-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform var(--lux-dur) var(--lux-ease)}
 .lx-tile:hover img,.lx-tile:focus-visible img{transform:scale(1.04)}
 .lx-tile span{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:var(--lux-r-pill);font-size:.78rem;font-weight:600;color:#fff;background:rgba(10,10,9,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lx-tile span i{font-style:normal;opacity:.82}
 .lx-tile:hover span,.lx-tile:focus-visible span{opacity:1}
 .lx-tile:focus-visible{outline:2px solid var(--lux-accent);outline-offset:2px}
-.lx-skel{aspect-ratio:1/1;border-radius:12px;background:var(--lux-card);position:relative;overflow:hidden}
+.lx-skel{aspect-ratio:1/1;border-radius:var(--lux-r-md);background:var(--lux-card);position:relative;overflow:hidden}
 .lx-skel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);animation:lx-sk 1.1s linear infinite}
 @keyframes lx-sk{to{transform:translateX(100%)}}
+/* Графическая заглушка стены, пока живых кадров нет: тёплый монохром и
+   кольца диафрагмы. Это честная графика, не поддельное фото: лиц и
+   кадров здесь нет, назначение объясняет строка под стеной. */
+.lx-tile--art{border:1px solid var(--lux-hairline);background:linear-gradient(145deg,color-mix(in srgb,var(--lux-ink) 9%,var(--lux-bg)),color-mix(in srgb,var(--lux-ink) 3%,var(--lux-bg)))}
+.lx-tile--art:nth-child(2){background:linear-gradient(215deg,color-mix(in srgb,var(--lux-frame-warm) 95%,var(--lux-bg)),color-mix(in srgb,var(--lux-ink) 5%,var(--lux-bg)))}
+.lx-tile--art:nth-child(3){background:linear-gradient(160deg,color-mix(in srgb,var(--lux-ink) 4%,var(--lux-bg)),color-mix(in srgb,var(--lux-ink) 11%,var(--lux-bg)))}
+.lx-tile--art:nth-child(4){background:linear-gradient(235deg,color-mix(in srgb,var(--lux-ink) 11%,var(--lux-bg)),color-mix(in srgb,var(--lux-frame-warm) 80%,var(--lux-bg)))}
+.lx-tile--art:nth-child(5){background:linear-gradient(190deg,color-mix(in srgb,var(--lux-frame-warm) 70%,var(--lux-bg)),color-mix(in srgb,var(--lux-ink) 6%,var(--lux-bg)))}
+.lx-tile--art:nth-child(6){background:linear-gradient(125deg,color-mix(in srgb,var(--lux-ink) 6%,var(--lux-bg)),color-mix(in srgb,var(--lux-ink) 13%,var(--lux-bg)))}
+.lx-tile--art::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,transparent 0 15%,color-mix(in srgb,var(--lux-ink) 30%,transparent) 15.6% 16.6%,transparent 17.2%,color-mix(in srgb,var(--lux-ink) 15%,transparent) 27.5% 28.3%,transparent 29%);background-repeat:no-repeat}
 .lx-peek-note{color:var(--lux-muted);font-size:.92rem;line-height:1.6;margin:12px 0 0}
 .lx-stats{display:flex;flex-wrap:wrap;gap:0;margin-top:18px;border-top:1px solid var(--lux-hairline)}
-.lx-stat{flex:1 1 160px;padding:12px 16px 0 0}
+.lx-stat{flex:1 1 170px;padding:12px 16px 0 44px;position:relative}
+.lx-stat .lx-ico{position:absolute;left:0;top:10px}
 .lx-stat b{display:inline;margin-right:8px;font-size:1.05rem;font-variant-numeric:tabular-nums;letter-spacing:-0.01em}
 .lx-stat span{font-size:.8rem;color:var(--lux-muted)}
-.lx-face .lux-row{margin-top:14px}
+.lx-face .lux-row{margin-top:14px;margin-bottom:20px}
 .lx-quiet-link{color:var(--lux-muted);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
 /* Секции */
-.lx-sec{padding:64px 0}
-.lx-sec h2{font-family:var(--lux-font-display);font-size:clamp(1.8rem,4vw + 1rem,2.8rem);line-height:1.06;letter-spacing:-0.02em;margin:0 0 8px;text-wrap:balance}
+.lx-sec{padding:64px 0;position:relative}
+/* Первая секция после лица — ближе к нему: ритм страницы не монотонный. */
+#manifest{padding-top:var(--lux-s4)}
+/* Свет поверхностей чередуется тёплым полутоном кадра — монохром, без
+   акцентной краски: граница секций читается светом, а не линией. */
+.lx-sec:nth-of-type(even){background:color-mix(in srgb,var(--lux-frame-warm) 62%,transparent)}
+/* Редакторский номер секции: контурная цифра — структура, не украшение
+   цветом; живёт счётчиком стилей, в разметке и словах её нет. */
+main{counter-reset:sec}
+.lx-sec{counter-increment:sec}
+.lx-sec::before{content:counter(sec,decimal-leading-zero);position:absolute;top:10px;right:max(20px,calc((100% - 1120px)/2 + 20px));font-family:var(--lux-font-mono);font-size:clamp(2.4rem,6vw,4.2rem);line-height:1;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--lux-ink) 24%,transparent);pointer-events:none}
+.lx-sec>.lx-wrap{position:relative;z-index:1}
+.lx-sec h2{font-family:var(--lux-font-display);font-size:var(--lux-t-title);line-height:var(--lux-lh-heading);letter-spacing:-0.02em;margin:0 0 8px;text-wrap:balance}
 .lx-sec > .lx-wrap > p.lead{color:var(--lux-muted);max-width:var(--lux-measure);line-height:var(--lux-lh-body);margin:0 0 26px}
 .lx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--lux-s3)}
 .lx-agencies{padding-top:26px;border-top:1px solid var(--lux-hairline);margin-top:32px;scroll-margin-top:72px}
@@ -53,10 +81,10 @@ section{scroll-margin-top:72px}
 .lx-steps li:last-child{border-bottom:1px solid var(--lux-hairline)}
 .lx-steps h3{margin:0 0 6px;font-size:1.02rem}
 .lx-steps p{margin:0;color:var(--lux-muted);line-height:1.65}
-.lx-service{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:baseline;padding:18px 0;border-top:1px solid var(--lux-hairline)}
+.lx-service{display:grid;grid-template-columns:34px 1fr auto;gap:6px 16px;align-items:center;padding:18px 0;border-top:1px solid var(--lux-hairline)}
 .lx-service:last-of-type{border-bottom:1px solid var(--lux-hairline)}
 .lx-service h3{margin:0;font-size:1.02rem}
-.lx-service p{margin:0;color:var(--lux-muted);line-height:1.65;grid-column:1}
+.lx-service p{margin:0;color:var(--lux-muted);line-height:1.65;grid-column:2}
 .lx-service .price{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
 .lx-price{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--lux-s3)}
 .lx-price ul{list-style:none;margin:12px 0 0;padding:0}
@@ -65,6 +93,8 @@ section{scroll-margin-top:72px}
 details.lx-faq{border-top:1px solid var(--lux-hairline)}
 details.lx-faq:last-of-type{border-bottom:1px solid var(--lux-hairline)}
 details.lx-faq summary{cursor:pointer;list-style:none;padding:16px 0;font-weight:600;min-height:44px}
+.lx-faq-ico{display:inline-flex;vertical-align:-6px;margin-right:10px;color:var(--lux-muted)}
+.lx-faq-ico svg{width:20px;height:20px;display:block}
 details.lx-faq summary::-webkit-details-marker{display:none}
 details.lx-faq summary::after{content:"+";float:right;color:var(--lux-accent-text)}
 details.lx-faq[open] summary::after{content:"–"}
@@ -107,30 +137,58 @@ footer.lx-foot a{color:inherit}
 .lx-flow-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 6px;border:1px solid var(--lux-hairline);border-radius:var(--lux-r-pill);background:var(--lux-card);font-weight:600}
 .lx-flow .arr{color:var(--lux-accent-text);font-weight:700}
 .lux-card .lx-ico{margin-bottom:12px}
+.lx-forms .lx-ico{margin-bottom:12px}
 .vb-card .lx-ico{margin-bottom:10px}
 /* Свет и подъём: визуал без новых слов, картинок и бесконечных анимаций.
    Свечение — статика на токене акцента; подъём живёт переходами и умирает
-   вместе с ними при сокращённом движении (глобальное правило luxe.css). */
+   вместе с ними при сокращённом движении (глобальное правило luxe.css).
+   Длительности интерактива — токен системы; однократные появление и
+   скелетон загрузки остаются названными исключениями ниже и выше. */
 .lx-face{background:radial-gradient(640px 320px at 88% -40px,color-mix(in srgb,var(--lux-accent) 14%,transparent),transparent 70%)}
-.lx-sec{border-top:1px solid transparent;border-image:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lux-accent-text) 45%,transparent),transparent) 1}
 .lx-ico{background:color-mix(in srgb,var(--lux-accent) 10%,transparent)}
-.lx-feat{transition:transform .35s var(--lux-ease)}
+.lx-feat{transition:transform var(--lux-dur) var(--lux-ease)}
 .lx-feat:hover{transform:translateY(-2px)}
-.lx-sec .lux-card,.vb-card{transition:transform .35s var(--lux-ease),box-shadow .35s var(--lux-ease)}
+.lx-sec .lux-card,.vb-card{transition:transform var(--lux-dur) var(--lux-ease),box-shadow var(--lux-dur) var(--lux-ease)}
 .lx-sec .lux-card:hover,.vb-card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(10,10,9,.16)}
-.lx-tile{transition:box-shadow .35s var(--lux-ease)}
+.lx-tile{transition:box-shadow var(--lux-dur) var(--lux-ease)}
 .lx-tile:hover,.lx-tile:focus-visible{box-shadow:0 12px 30px rgba(10,10,9,.28)}
 .lx-face .lux-btn--primary:hover{box-shadow:0 10px 26px color-mix(in srgb,var(--lux-accent) 45%,transparent)}
+/* Движение лендинга: однократные входы показывают порядок, не украшают.
+   Задержка — по месту в ряду; конец анимации состояние не удерживает
+   (fill backwards), поэтому подъём при наведении остаётся живым после.
+   Бесконечное движение по-прежнему одно — перелив скелетона выше. */
+@keyframes lx-tile-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes lx-feat-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes lx-nudge{0%{transform:translateX(0)}55%{transform:translateX(5px)}100%{transform:translateX(0)}}
+.lx-tile{animation:lx-tile-in .45s var(--lux-ease) backwards}
+.lx-tile:nth-child(2){animation-delay:45ms}
+.lx-tile:nth-child(3){animation-delay:90ms}
+.lx-tile:nth-child(4){animation-delay:135ms}
+.lx-tile:nth-child(5){animation-delay:180ms}
+.lx-tile:nth-child(6){animation-delay:225ms}
+.lx-feats.is-visible .lx-feat{animation:lx-feat-in .4s var(--lux-ease) backwards}
+.lx-feats.is-visible .lx-feat:nth-child(2){animation-delay:60ms}
+.lx-feats.is-visible .lx-feat:nth-child(3){animation-delay:120ms}
+.lx-feats.is-visible .lx-feat:nth-child(4){animation-delay:180ms}
+.lx-feats.is-visible .lx-feat:nth-child(5){animation-delay:240ms}
+.lx-feats.is-visible .lx-feat:nth-child(6){animation-delay:300ms}
+.lx-flow.is-visible .arr{animation:lx-nudge .55s var(--lux-ease) backwards}
+.lx-ico{transition:transform var(--lux-dur) var(--lux-ease)}
+.lx-feat:hover .lx-ico,.lux-card:hover .lx-ico,.vb-card:hover .lx-ico,.lx-service:hover .lx-ico{transform:scale(1.07)}
+/* Полоса чтения: акцент как состояние — сколько страницы позади. */
+.lx-progress{position:fixed;top:0;left:0;width:100%;height:2px;background:var(--lux-accent);transform:scaleX(0);transform-origin:0 50%;z-index:60;pointer-events:none}
 .lx-foot{position:relative;overflow:hidden}
 .lx-foot-mark{position:absolute;top:10px;right:14px;width:132px;height:132px;opacity:.08;pointer-events:none}
-/* Появление */
-[data-rv]{opacity:0;transform:translateY(14px);transition:opacity .5s var(--lux-ease),transform .5s var(--lux-ease)}
-[data-rv].is-visible{opacity:1;transform:none}
+/* Появление: без скриптов блоки видны сразу — прячет их только класс,
+   который ранний скрипт ставит при живых условиях наблюдателя. */
+.sv-rv [data-rv]{opacity:0;transform:translateY(14px);transition:opacity .5s var(--lux-ease),transform .5s var(--lux-ease)}
+.sv-rv [data-rv].is-visible{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .lx-skel::after{animation:none}
   .lx-tile span{transition:none;opacity:1}
-  [data-rv]{opacity:1;transform:none;transition:none}
+  .sv-rv [data-rv],[data-rv]{opacity:1;transform:none;transition:none}
+  .lx-tile,.lx-feats.is-visible .lx-feat,.lx-flow.is-visible .arr{animation:none}
 }
 @media (max-width:640px){
   .lx-links{display:none}
@@ -145,6 +203,9 @@ footer.lx-foot a{color:inherit}
      до правки стена кадров начиналась с 373 px, то есть человек видел текст,
      а не кадры (замер 390 px, docs/26 §8). */
   .lx-face{padding-top:14px}
+  .lx-hero-art{width:330px;height:330px;top:-70px;right:-130px;opacity:.75}
+  .lx-sec:nth-of-type(even){background:color-mix(in srgb,var(--lux-frame-warm) 45%,transparent)}
+  .lx-sec::before{font-size:2.2rem;top:8px}
   .lx-face h1{font-size:clamp(1.75rem,6vw + .5rem,2.4rem);line-height:1.02;margin-bottom:8px}
   .lx-face-lead{font-size:.95rem;line-height:1.5;margin-bottom:14px}
 }

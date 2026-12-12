@@ -41,7 +41,7 @@
   var ICONS = {
     home: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>',
     search: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4L20 20"/></svg>',
-    plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13"/><path d="M5.5 12h13"/></svg>',
+    plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13"/><path d="M5.5 12h13"/></svg>',
     bell: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></svg>',
     me: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>'
   };
@@ -84,7 +84,15 @@
             + '<polyline points="21 16 21 21 16 21"/><polyline points="3 16 3 21 8 21"/>',
     ellipsis: '<circle cx="5" cy="12" r="1.6"/>'
               + '<circle cx="12" cy="12" r="1.6"/>'
-              + '<circle cx="19" cy="12" r="1.6"/>'
+              + '<circle cx="19" cy="12" r="1.6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/>',
+    history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'
+             + '<polyline points="12 7 12 12 15.5 14"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/>'
+            + '<polyline points="9 12 11.2 14.2 15 9.8"/>',
+    arrow: '<line x1="4" y1="12" x2="20" y2="12"/><polyline points="13 5 20 12 13 19"/>',
+    bell: '<path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 13 6 9z"/>'
+          + '<path d="M10 18.5a2 2 0 0 0 4 0"/>'
   };
 
   function icon(name, size, filled) {
@@ -736,6 +744,12 @@
   }
 
   function start() {
+    // Значки разметки страниц без лендинга (кабинет): тот же единственный
+    // набор, заполнение одно место для всех экранов оболочки.
+    document.querySelectorAll("[data-icon]").forEach(function (el) {
+      var glyphName = el.getAttribute("data-icon");
+      if (glyphName) el.innerHTML = icon(glyphName, 22);
+    });
     tabbar();
     document.querySelectorAll("[data-fade-scroll]").forEach(fadeScroll);
     if (window.addEventListener) {
