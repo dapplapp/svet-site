@@ -1001,6 +1001,11 @@ var Svet = (function () {
     totpConfirm: function (code) {
       return request("POST", "/me/totp/confirm", { code: code }).then(ok);
     },
+    myPostStats: function () {
+      if (state.mode !== "живой") return Promise.resolve({ items: [] });
+      return request("GET", "/me/post-stats").then(ok);
+    },
+
     totpDisable: function (password, code) {
       return request("POST", "/me/totp/disable",
                      { password: password, code: code }).then(ok);

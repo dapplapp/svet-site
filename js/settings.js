@@ -764,6 +764,31 @@
       .catch(function () { /* число вторично: без ответа блок молчит */ });
   }
 
+  // Цифры по своим кадрам (9.179): только автору, только числа.
+  function postStatsBlock() {
+    var box = document.getElementById("sv-post-stats");
+    var list = document.getElementById("sv-post-stats-list");
+    if (!box || !list) return;
+    box.classList.add("is-hidden");
+    if (Svet.state.mode !== "живой" || !Svet.state.me) return;
+    Svet.myPostStats().then(function (answer) {
+      var items = (answer && answer.items) || [];
+      list.innerHTML = "";
+      if (!items.length) {
+        list.appendChild(node("p", "sv-meta", "Кадров пока нет."));
+      }
+      items.forEach(function (item) {
+        var day = String(item.created_at || "").slice(0, 10);
+        var text = day + " · " + item.views + " просмотров · "
+          + item.likes + " лайков · " + item.comments + " реплик"
+          + (item.archived ? " · в архиве" : "");
+        if (item.caption) text += " — " + item.caption;
+        list.appendChild(node("p", "sv-meta", text));
+      });
+      box.classList.remove("is-hidden");
+    }).catch(function () { /* цифры вторичны */ });
+  }
+
   // Ввод кода для человека с открытого профиля. Форма видна ровно тем, кто
   // ещё не в клубе и кому ещё не дали код: активный и приглашённый её не видят.
   // Успех обновляет /me, ошибка оставляет введённый код в поле.
@@ -1545,6 +1570,7 @@
     cardBlock(state);
     likeCountBlock(state);
     postViewsBlock();
+    postStatsBlock();
     hiddenWordsBlock();
     totpBlock(state);
     partnerBlock(state);
