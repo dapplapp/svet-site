@@ -10,6 +10,9 @@
   var more = document.getElementById("sv-more");
   var notice = document.getElementById("sv-notice");
   var demoNote = document.getElementById("sv-demo-note");
+  var demoLive = document.getElementById("sv-demo-live");
+  var demoOffline = document.getElementById("sv-demo-offline");
+  var demoFollowHintShown = false;
   var end = document.getElementById("sv-end");
   var pill = document.getElementById("sv-new-pill");
   var moderation = document.getElementById("sv-moderation");
@@ -858,7 +861,11 @@
         ? wasCount + (answer.liked ? 1 : -1) : answer.likes, visible);
     }).catch(function (error) {
       paintLike(like, wasLiked, wasCount, visible);
-      say(Svet.hintText(error), "bad");
+      if (Svet.state.demo && !Svet.state.me && error && error.status === 401) {
+        say("Без регистрации отметку не сохранить. Зарегистрируйся без кода — и отмечай.", "ok");
+      } else {
+        say(Svet.hintText(error), "bad");
+      }
     });
   }
 
@@ -871,7 +878,6 @@
   }
 
   function toggleFollow(item, btn) {
-    if (item.demo) return say("В демо подписки живёт на сервере — войди.", "bad");
     var was = btn.getAttribute("aria-pressed") === "true";
     setFollow(btn, !was);
     tap();
@@ -879,13 +885,22 @@
     Svet.toggleFollow(item.handle).then(function (answer) {
       setFollow(btn, answer.following);
       item.following_author = answer.following;
-      if (answer.following && !was) {
+      if (answer.demo) {
+        if (!demoFollowHintShown) {
+          demoFollowHintShown = true;
+          say("В демо подписка работает только на этом устройстве. После регистрации будет твоя.", "ok");
+        }
+      } else if (answer.following && !was) {
         say("Ты подписан на @" + item.handle + ". Отменить — той же кнопкой.", "ok");
       }
     }).catch(function (error) {
       setFollow(btn, was);
       item.following_author = was;
-      say(Svet.hintText(error), "bad");
+      if (Svet.state.demo && !Svet.state.me && error && error.status === 401) {
+        say("Без регистрации подписку не сохранить. Зарегистрируйся без кода — и подписывайся.", "ok");
+      } else {
+        say(Svet.hintText(error), "bad");
+      }
     });
   }
 
@@ -1715,8 +1730,11 @@
     stateRef = state;
     moderationLoad();
     var badge = document.getElementById("sv-mode");
-    badge.textContent = state.mode === "живой" ? "живая лента" : "демо: сервера нет";
-    demoNote.classList.toggle("is-hidden", state.mode === "живой");
+    badge.textContent = state.mode === "живой" ? "живая лента" : "демо без регистрации";
+    var demoShown = state.mode !== "живой" || (state.demo && !state.me);
+    demoNote.classList.toggle("is-hidden", !demoShown);
+    if (demoLive) demoLive.classList.toggle("is-hidden", state.mode !== "живой");
+    if (demoOffline) demoOffline.classList.toggle("is-hidden", state.mode === "живой");
     var who = document.getElementById("sv-who");
     var shadow = document.getElementById("sv-shadow-note");
     if (state.me) {

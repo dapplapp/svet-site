@@ -9,7 +9,11 @@ var Svet = (function () {
   // Нейтральная подпись кадра для скринридера (L2): один адрес для ленты,
   // профиля и поиска. Имя человека в `alt` не уходит — оно есть рядом в карточке.
   var ALT_FALLBACK = "живой кадр автора";
-  var state = { mode: "демо", me: null };
+  var demoWanted = false;
+  try {
+    demoWanted = new window.URLSearchParams(window.location.search).get("demo") === "1";
+  } catch (e) { demoWanted = false; }
+  var state = { mode: "демо", me: null, demo: demoWanted };
   var booted = null;   // один ответ `/health` + `/me` на страницу
   var DEMO_SHOTS = [
     { img: "img/model-1.svg", who: "anja", name: "Аня (демо)", cap: "первая TFP · стритстайл" },
