@@ -1024,6 +1024,13 @@ var Svet = (function () {
       if (state.mode !== "живой") return Promise.resolve({ items: [] });
       return request("GET", "/me/post-stats").then(ok);
     },
+    tokensBalance: function () {
+      if (state.mode !== "живой") return Promise.resolve({ balance: 0, услуги: [] });
+      return request("GET", "/tokens/balance").then(ok);
+    },
+    spendTokens: function (service) {
+      return request("POST", "/me/tokens/spend", { service: service }).then(ok);
+    },
 
     totpDisable: function (password, code) {
       return request("POST", "/me/totp/disable",

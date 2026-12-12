@@ -1332,6 +1332,55 @@
   // когда сервер прислал ключ «доступы», то есть когда у человека есть грант
   // владельца: решать это по роли нельзя, сервер смотрит в таблицу полномочий
   // (docs/12 §9 №38, страж tests/test_owner_pulse.py).
+  // Баллы и трата: баланс и услуги с ценами приходят от сервера — цен
+  // кабинет наизусть не помнит; решение о трате принимает только ядро,
+  // кнопка лишь называет услугу. Ошибка ядра видна словами ядра.
+  function tokensBlock() {
+    var box = document.getElementById("sv-tokens");
+    var balanceEl = document.getElementById("sv-tokens-balance");
+    var servicesEl = document.getElementById("sv-tokens-services");
+    var note = document.getElementById("sv-tokens-note");
+    if (!box || !balanceEl || !servicesEl || !note) return;
+    box.classList.add("is-hidden");
+    if (Svet.state.mode !== "живой" || !Svet.state.me) return;
+    var services = [];
+    function render(balance) {
+      balanceEl.textContent = String(balance);
+      servicesEl.innerHTML = "";
+      services.forEach(function (svc) {
+        var enough = balance >= svc["цена"];
+        var row = node("p", "sv-meta", "");
+        row.appendChild(document.createTextNode(
+          svc["название"] + " — " + svc["цена"] + " баллов"));
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lux-btn lux-btn--small";
+        btn.textContent = enough ? "Потратить" : "Не хватает баллов";
+        btn.disabled = !enough;
+        btn.addEventListener("click", function () { spend(svc); });
+        row.appendChild(document.createTextNode(" "));
+        row.appendChild(btn);
+        servicesEl.appendChild(row);
+      });
+      box.classList.remove("is-hidden");
+    }
+    function spend(svc) {
+      note.textContent = "";
+      Svet.spendTokens(svc["ключ"]).then(function (answer) {
+        note.textContent = "Потрачено на «" + answer["название"] + "»: " +
+          answer["потрачено"] + " баллов. Осталось: " + answer["баланс"] + ".";
+        render(answer["баланс"]);
+      }).catch(function (err) {
+        note.textContent = (err && err.message) || "Трата не прошла. Попробуй ещё раз.";
+      });
+    }
+    Svet.tokensBalance().then(function (answer) {
+      if (!answer || typeof answer.balance !== "number") return;
+      services = answer["услуги"] || [];
+      render(answer.balance);
+    }).catch(function () { /* баланс вторичен: без ответа блок молчит */ });
+  }
+
   function accessBlock() {
     var box = document.getElementById("sv-access");
     var list = document.getElementById("sv-access-list");
@@ -1646,6 +1695,7 @@
     anketaBlock();
     clubInviteBlock(state);
     invitesBlock(state);
+    tokensBlock();
     notificationsBlock(state);
     pulseBlock();
     densityBlock();
