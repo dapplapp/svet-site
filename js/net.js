@@ -973,6 +973,23 @@ var Svet = (function () {
       return request("DELETE", "/me/hidden-words", { word: word }).then(ok);
     },
 
+    // Партнёрская метка кадра (9.177): предложение автора, решение бренда.
+    partnerPropose: function (postId, handle) {
+      return request("POST", "/posts/" + encodeURIComponent(postId) + "/partner",
+                     { handle: handle }).then(ok);
+    },
+    partnerDecide: function (postId, accept) {
+      return request("POST", "/posts/" + encodeURIComponent(postId) + "/partner/decision",
+                     { accept: accept }).then(ok);
+    },
+    partnerRemove: function (postId) {
+      return request("DELETE", "/posts/" + encodeURIComponent(postId) + "/partner", {}).then(ok);
+    },
+    partnerProposals: function () {
+      if (state.mode !== "живой") return Promise.resolve({ items: [] });
+      return request("GET", "/me/partner-proposals").then(ok);
+    },
+
     // Закладки: сервер — правда, браузер — кэш. Первая фаза жила только в
     // браузере; после входа локальное молча переезжает на сервер.
     save: function (id) {

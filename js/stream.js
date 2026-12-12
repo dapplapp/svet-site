@@ -1226,6 +1226,15 @@
       card.appendChild(capE);
     }
 
+    if (item.partner) {
+      var support = node("p", "sv-cap sv-meta");
+      support.appendChild(document.createTextNode("При поддержке "));
+      var brand = node("a", "sv-mention", "@" + item.partner);
+      brand.href = profileLink(item.partner);
+      support.appendChild(brand);
+      card.appendChild(support);
+    }
+
     var actions = node("div", "sv-actions");
     actions.appendChild(like);
     var discuss = node("button", "sv-ghost");

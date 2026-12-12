@@ -209,6 +209,7 @@
           });
           actions.appendChild(order);
           actions.appendChild(iconAction(commentsModeButton(item), "bubble", "Реплики"));
+          actions.appendChild(iconAction(partnerButton(item), "users", "Метка бренда"));
         }
         actions.appendChild(iconAction(dropButton(item, page), "x", "Убрать"));
         figure.appendChild(actions);
@@ -221,6 +222,14 @@
         caps.appendChild(pcap);
       } else if (own && item.edited_at && caps) {
         caps.appendChild(node("p", "sv-meta sv-cap", "изменено"));
+      }
+      if (item.partner && caps) {
+        var support = node("p", "sv-cap sv-meta");
+        support.appendChild(document.createTextNode("При поддержке "));
+        var brand = node("a", "sv-mention", "@" + item.partner);
+        brand.href = profileLink(item.partner);
+        support.appendChild(brand);
+        caps.appendChild(support);
       }
     });
     if (empty) {
@@ -293,6 +302,87 @@
     return Svet.user(lastPage.handle).then(function (fresh) {
       paint(fresh, lastState);
     });
+  }
+
+  function partnerButton(item) {
+    var button = node("button", "lux-btn lux-btn--small sv-post-partner", "Метка бренда");
+    button.type = "button";
+    button.setAttribute("aria-label", "Предложить партнёрскую метку бренду");
+    button.addEventListener("click", function (event) {
+      event.stopPropagation();
+      SvetUI.dialog({
+        label: "Партнёрская метка",
+        build: function (panel, shut, closers) {
+          panel.appendChild(node("h3", null, "Партнёрская метка"));
+          if (item.partner) {
+            panel.appendChild(node("p", "sv-quiet",
+              "Сейчас стоит «При поддержке @" + item.partner + "»."));
+            var off = node("button", "lux-btn lux-btn--primary", "Снять метку");
+            off.type = "button";
+            off.addEventListener("click", function () {
+              off.disabled = true;
+              Svet.partnerRemove(item.id).then(function () {
+                shut();
+                return refreshPage();
+              }).then(function () {
+                say("Метка снята.", "ok");
+              }).catch(function (error) {
+                off.disabled = false;
+                say(Svet.hintText(error), "bad");
+              });
+            });
+            var cancel0 = node("button", "lux-btn", "Отмена");
+            cancel0.type = "button";
+            cancel0.addEventListener("click", shut);
+            var row0 = node("div", "lux-row lux-mt-2");
+            row0.appendChild(off);
+            row0.appendChild(cancel0);
+            panel.appendChild(row0);
+            closers.push(off);
+            closers.push(cancel0);
+            return;
+          }
+          panel.appendChild(node("p", "sv-quiet",
+            "Предложение уходит человеку с режимом бренда. Подпись появится, "
+            + "только если он подтвердит. Денег площадка не берёт и не платит."));
+          var lab = node("label", "lux-label", "Ник бренда");
+          lab.setAttribute("for", "sv-partner-handle");
+          panel.appendChild(lab);
+          var input = node("input", "lux-input");
+          input.type = "text";
+          input.id = "sv-partner-handle";
+          input.maxLength = 32;
+          input.setAttribute("aria-label", "Ник бренда без знака собака");
+          panel.appendChild(input);
+          var alert = node("p", "sv-quiet", "");
+          panel.appendChild(alert);
+          var row = node("div", "lux-row lux-mt-2");
+          var send = node("button", "lux-btn lux-btn--primary", "Предложить");
+          send.type = "button";
+          var cancel = node("button", "lux-btn", "Отмена");
+          cancel.type = "button";
+          cancel.addEventListener("click", shut);
+          send.addEventListener("click", function () {
+            var handle = input.value.trim().replace(/^@/, "");
+            if (!handle) { alert.textContent = "Напиши ник бренда."; return; }
+            send.disabled = true;
+            Svet.partnerPropose(item.id, handle).then(function () {
+              shut();
+              say("Предложение ушло бренду. Подпись появится после подтверждения.", "ok");
+            }).catch(function (error) {
+              send.disabled = false;
+              alert.textContent = Svet.hintText(error);
+            });
+          });
+          row.appendChild(send);
+          row.appendChild(cancel);
+          panel.appendChild(row);
+          closers.push(input);
+          closers.push(cancel);
+        }
+      });
+    });
+    return button;
   }
 
   function moveButton(item) {

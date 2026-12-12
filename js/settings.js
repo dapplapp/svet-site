@@ -197,6 +197,70 @@
     });
   }
 
+  // Партнёрские метки бренда (9.177): входящие предложения решает сам бренд.
+  // Блок виден только человеку с включённым режимом бренда.
+  function partnerBlock(state) {
+    var box = document.getElementById("sv-partner-box");
+    var list = document.getElementById("sv-partner-list");
+    if (!box || !list) return;
+    box.classList.add("is-hidden");
+    if (Svet.state.mode !== "живой" || !state.me) return;
+    var modes = state.me["режимы"] || [];
+    if (modes.indexOf("brand") < 0) return;
+
+    function paint(items) {
+      list.innerHTML = "";
+      if (!items.length) {
+        list.appendChild(node("p", "sv-meta", "Предложений пока нет."));
+        return;
+      }
+      items.forEach(function (item) {
+        var row = node("p", "lux-row lux-mt-2");
+        row.appendChild(node("span", "sv-meta",
+          "@" + item.author_handle + " — " +
+          (item.state === "принято" ? "метка стоит" : "предлагает метку")));
+        if (item.state !== "принято") {
+          var yes = node("button", "lux-btn lux-btn--small lux-btn--primary", "Подтвердить");
+          yes.type = "button";
+          yes.addEventListener("click", function () {
+            yes.disabled = true;
+            Svet.partnerDecide(item.post_id, true).then(function () {
+              return Svet.partnerProposals();
+            }).then(function (answer) {
+              paint(answer.items || []);
+              say("Метка подтверждена: подпись появилась под кадром.", "ok");
+            }).catch(function (error) {
+              yes.disabled = false;
+              say(Svet.hintText(error), "bad");
+            });
+          });
+          var no = node("button", "lux-btn lux-btn--small", "Отклонить");
+          no.type = "button";
+          no.addEventListener("click", function () {
+            no.disabled = true;
+            Svet.partnerDecide(item.post_id, false).then(function () {
+              return Svet.partnerProposals();
+            }).then(function (answer) {
+              paint(answer.items || []);
+              say("Предложение отклонено.", "ok");
+            }).catch(function (error) {
+              no.disabled = false;
+              say(Svet.hintText(error), "bad");
+            });
+          });
+          row.appendChild(yes);
+          row.appendChild(no);
+        }
+        list.appendChild(row);
+      });
+    }
+
+    Svet.partnerProposals().then(function (answer) {
+      paint(answer.items || []);
+      box.classList.remove("is-hidden");
+    }).catch(function () { /* без предложений блок молчит */ });
+  }
+
   // Интересы человека: готовые пункты и своё название. Всё сохраняется через
   // адреса только для вошедших; гостю блок не показывается даже в демо-режиме.
   // Ответ об ошибке или успехе уходит в общую плашку `#sv-notice`, как и у
@@ -1406,6 +1470,7 @@
     likeCountBlock(state);
     postViewsBlock();
     hiddenWordsBlock();
+    partnerBlock(state);
     interestsBlock();
     modeBlock(state);
     circleBlock();
